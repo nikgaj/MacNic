@@ -1,0 +1,30 @@
+name: MacPilot
+
+options:
+  deploymentTarget:
+    macOS: "13.0"
+
+settings:
+  base:
+    PRODUCT_BUNDLE_IDENTIFIER: com.macpilot.app
+    PRODUCT_NAME: MacPilot
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "13.0"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "Apple Development"
+    DEVELOPMENT_TEAM: D3B7G7RUCJ
+    ENABLE_HARDENED_RUNTIME: NO
+
+targets:
+  MacPilot:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/App
+      - Sources/Core
+      - Sources/Features
+      - Sources/Shared
+    settings:
+      base:
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities

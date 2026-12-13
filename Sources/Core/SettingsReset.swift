@@ -1,0 +1,96 @@
+import AppKit
+import ServiceManagement
+
+/// Puts features (or the whole app) back to their default settings, after asking.
+enum SettingsReset {
+    // MARK: Confirmation
+
+    @MainActor
+    static func confirmAndReset(_ feature: Feature) {
+        guard confirm(
+            title: "Reset \(feature.title) to defaults?",
+            message: "This resets \(feature.resetDescription).",
+            button: "Reset \(feature.title)"
+        ) else { return }
+        reset(feature)
+    }
+
+    @MainActor
+    static func confirmAndResetAll() {
+        let list = Feature.allCases.map { "• \($0.title): \($0.resetDescription)" }.joined(separator: "\n")
+        guard confirm(
+            title: "Reset all MacPilot settings?",
+            message: """
+            Everything goes back to how it was on first launch:
+
+            \(list)
+            • Features: turned on or off as they were by default
+            • Launch at login: turned off
+
+            Your clipboard history is kept.
+            """,
+            button: "Reset All Settings"
+        ) else { return }
+        resetAll()
+    }
+
+    /// Cancel is the default button, so Return never resets by accident.
+    @MainActor
+    private static func confirm(title: String, message: String, button: String) -> Bool {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = title
+        alert.informativeText = message
+        let reset = alert.addButton(withTitle: button)
+        reset.hasDestructiveAction = true
+        reset.keyEquivalent = ""
+        alert.addButton(withTitle: "Cancel").keyEquivalent = "\r"
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    // MARK: Resetting
+
+    static func reset(_ feature: Feature) {
+        let defaults = UserDefaults.standard
+        let shortcuts = ShortcutCenter.shared
+        switch feature {
+        case .systemMonitor:
+            MenuBarConfigStore.shared.reset()
+        case .screenshots:
+            [ScreenshotPrefs.openEditor, ScreenshotPrefs.saveToDisk, ScreenshotPrefs.saveFolder, ScreenshotPrefs.playSound]
+                .forEach(defaults.removeObject(forKey:))
+            [ShortcutAction.captureArea, .captureWindow, .captureFullScreen].forEach(shortcuts.resetToDefault)
+        case .clipboard:
+            [ClipboardPrefs.maxItems, ClipboardPrefs.autoPaste].forEach(defaults.removeObject(forKey:))
+            shortcuts.resetToDefault(.clipboardPanel)
+        case .mouse:
+            // The mouse service notices the change and restores macOS's own pointer settings.
+            [MousePrefs.reverseVertical, MousePrefs.reverseHorizontal, MousePrefs.reverseTrackpad,
+             MousePrefs.linearScroll, MousePrefs.scrollLines, MousePrefs.disableAcceleration, MousePrefs.pointerSpeed]
+                .forEach(defaults.removeObject(forKey:))
+        case .displays:
+            AppModel.shared.displays.resetToDefaults()
+        }
+    }
+
+    static func resetAll() {
+        Feature.allCases.forEach(reset)
+        AppModel.shared.features.resetToDefaults()
+        UserDefaults.standard.removeObject(forKey: "shortcuts.hideSystemShortcutWarning")
+        try? SMAppService.mainApp.unregister()
+    }
+}
+
+extension Feature {
+    /// What "reset to defaults" changes, in plain words.
+    var resetDescription: String {
+        switch self {
+        case .systemMonitor: return "the menu bar layout, styles, labels and update interval"
+        case .screenshots: return "shortcuts (back to ⇧⌘2 and ⇧⌘1), and the editor, save and sound options"
+        case .clipboard: return "the shortcut, history size and auto-paste. Your clipboard history is kept"
+        case .mouse: return "scrolling and pointer settings, back to normal macOS behavior"
+        case .displays: return "each display to its default resolution, and removes software dimming"
+        }
+    }
+}
