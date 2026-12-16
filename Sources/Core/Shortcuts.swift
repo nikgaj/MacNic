@@ -96,7 +96,7 @@ struct Shortcut: Codable, Hashable {
 // MARK: - Actions
 
 enum ShortcutAction: String, CaseIterable, Identifiable {
-    case captureArea, captureWindow, captureFullScreen, clipboardPanel
+    case captureArea, captureWindow, captureFullScreen, clipboardPanel, toggleHiddenIcons
 
     var id: String { rawValue }
 
@@ -106,13 +106,14 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         case .captureWindow: return "Capture window"
         case .captureFullScreen: return "Capture full screen"
         case .clipboardPanel: return "Open clipboard history"
+        case .toggleHiddenIcons: return "Show or hide icons"
         }
     }
 
     var defaultShortcut: Shortcut? {
         switch self {
         case .captureArea: return Shortcut(keyCode: kVK_ANSI_2, modifiers: cmdKey | shiftKey)
-        case .captureWindow: return nil
+        case .captureWindow, .toggleHiddenIcons: return nil
         case .captureFullScreen: return Shortcut(keyCode: kVK_ANSI_1, modifiers: cmdKey | shiftKey)
         case .clipboardPanel: return Shortcut(keyCode: kVK_ANSI_V, modifiers: cmdKey | optionKey)
         }

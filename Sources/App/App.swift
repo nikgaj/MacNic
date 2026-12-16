@@ -28,6 +28,8 @@ struct MacPilotApp: App {
             .environmentObject(model.clipboard)
             .environmentObject(model.mouse)
             .environmentObject(model.displays)
+            .environmentObject(model.hiddenIcons)
+            .environmentObject(model.nowPlaying)
         }
     }
 }

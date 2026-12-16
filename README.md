@@ -9,6 +9,8 @@ An all-in-one macOS menu bar utility. Every feature can be turned on or off sepa
 | Clipboard | Searchable clipboard history (text, images, files) with a global shortcut and pinning | Maccy / Paste |
 | Mouse & Trackpad | Reverse scrolling for the mouse only, fixed scroll distance, turn off pointer acceleration | LinearMouse |
 | Displays | Resolution and refresh rate, brightness (built-in screen, DDC for external monitors, software dimming as a fallback) | BetterDisplay |
+| Hidden Icons (off by default) | Hide menu bar icons behind an arrow, with auto-hide, show on hover and an optional shortcut | Bartender |
+| Now Playing (off by default) | Shows the current song from Spotify or Apple Music around the notch, with playback controls on hover | NotchNook |
 
 MacPilot lives in the menu bar. Its Dock icon appears only while one of its windows is open. When macOS starts it at login, it goes straight to the menu bar without opening a window.
 

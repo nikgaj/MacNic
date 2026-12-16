@@ -42,7 +42,8 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     private func refresh() {
         let keys = desiredKeys()
-        let key = keys.joined(separator: ",")
+        // Items are placed differently while the hidden icons feature is on.
+        let key = keys.joined(separator: ",") + (model.features.isEnabled(.hiddenIcons) ? "|hiding" : "")
         if key != layoutKey {
             layoutKey = key
             rebuild(keys)
@@ -75,24 +76,22 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         for item in items.values { NSStatusBar.system.removeStatusItem(item) }
         items.removeAll()
         lastSignature.removeAll()
-        clearRememberedPositions()
+        // macOS remembers where items were dragged; forget it so our order wins.
+        MenuBarPosition.clearStats()
+        let hidingIcons = model.features.isEnabled(.hiddenIcons)
 
         // New status items appear to the left of existing ones, so create from right to left.
         for key in keys.reversed() {
+            // Keep MacPilot's own items on the visible side of the hidden icons divider.
+            let name = "MacPilot.stat.\(key)"
+            if hidingIcons { MenuBarPosition.set(0, for: name) }
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            if hidingIcons { item.autosaveName = name }
             item.button?.target = self
             item.button?.action = #selector(clicked(_:))
             item.button?.identifier = NSUserInterfaceItemIdentifier(key)
             item.button?.imagePosition = .imageOnly
             items[key] = item
-        }
-    }
-
-    /// macOS remembers where items were dragged; forget it so our order wins.
-    private func clearRememberedPositions() {
-        let defaults = UserDefaults.standard
-        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix("NSStatusItem Preferred Position") {
-            defaults.removeObject(forKey: key)
         }
     }
 

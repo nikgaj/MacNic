@@ -71,6 +71,11 @@ enum SettingsReset {
                 .forEach(defaults.removeObject(forKey:))
         case .displays:
             AppModel.shared.displays.resetToDefaults()
+        case .hiddenIcons:
+            AppModel.shared.hiddenIcons.resetToDefaults()
+            shortcuts.resetToDefault(.toggleHiddenIcons)
+        case .nowPlaying:
+            AppModel.shared.nowPlaying.resetToDefaults()
         }
     }
 
@@ -91,6 +96,8 @@ extension Feature {
         case .clipboard: return "the shortcut, history size and auto-paste. Your clipboard history is kept"
         case .mouse: return "scrolling and pointer settings, back to normal macOS behavior"
         case .displays: return "each display to its default resolution, and removes software dimming"
+        case .hiddenIcons: return "the shortcut, timing and divider position, and shows all icons"
+        case .nowPlaying: return "which screens show the player, and the animation"
         }
     }
 }

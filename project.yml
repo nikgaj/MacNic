@@ -8,6 +8,8 @@ settings:
   base:
     PRODUCT_BUNDLE_IDENTIFIER: com.macpilot.app
     PRODUCT_NAME: MacPilot
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "3"
     SWIFT_VERSION: "5.0"
     MACOSX_DEPLOYMENT_TARGET: "13.0"
     GENERATE_INFOPLIST_FILE: YES
@@ -28,3 +30,4 @@ targets:
     settings:
       base:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "MacPilot shows the current song and artwork, and controls playback."

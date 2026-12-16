@@ -41,6 +41,8 @@ extension Feature {
         case .clipboard: ClipboardView()
         case .mouse: MouseTrackpadView()
         case .displays: DisplayManagerView()
+        case .hiddenIcons: HiddenIconsView()
+        case .nowPlaying: NowPlayingView()
         }
     }
 }
@@ -67,11 +69,11 @@ struct SidebarView: View {
             }
 
             Section("Tools") {
-                ForEach(Feature.allCases.filter { $0 != .systemMonitor }) { feature in
-                    Label(feature.title, systemImage: feature.systemImage)
-                        .foregroundStyle(features.isEnabled(feature) ? .primary : .secondary)
-                        .tag(SidebarItem.feature(feature))
-                }
+                ForEach(Feature.allCases.filter { $0 != .systemMonitor && !$0.isExtra }, content: row)
+            }
+
+            Section("Extras") {
+                ForEach(Feature.allCases.filter(\.isExtra), content: row)
             }
 
             Section {
@@ -83,6 +85,12 @@ struct SidebarView: View {
             SidebarSupportLink()
         }
         .navigationSplitViewColumnWidth(min: 190, ideal: 220)
+    }
+
+    private func row(_ feature: Feature) -> some View {
+        Label(feature.title, systemImage: feature.systemImage)
+            .foregroundStyle(features.isEnabled(feature) ? .primary : .secondary)
+            .tag(SidebarItem.feature(feature))
     }
 }
 

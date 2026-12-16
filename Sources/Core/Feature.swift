@@ -8,6 +8,8 @@ enum Feature: String, CaseIterable, Identifiable {
     case clipboard
     case mouse
     case displays
+    case hiddenIcons
+    case nowPlaying
 
     var id: String { rawValue }
 
@@ -18,6 +20,8 @@ enum Feature: String, CaseIterable, Identifiable {
         case .clipboard: return "Clipboard"
         case .mouse: return "Mouse & Trackpad"
         case .displays: return "Displays"
+        case .hiddenIcons: return "Hidden Icons"
+        case .nowPlaying: return "Now Playing"
         }
     }
 
@@ -28,6 +32,8 @@ enum Feature: String, CaseIterable, Identifiable {
         case .clipboard: return "doc.on.clipboard"
         case .mouse: return "computermouse"
         case .displays: return "display"
+        case .hiddenIcons: return "eye.slash"
+        case .nowPlaying: return "music.note"
         }
     }
 
@@ -38,6 +44,8 @@ enum Feature: String, CaseIterable, Identifiable {
         case .clipboard: return "Searchable clipboard history with a global hotkey."
         case .mouse: return "Per-device scroll direction, acceleration and smooth scrolling."
         case .displays: return "Resolutions, HiDPI modes and external display brightness."
+        case .hiddenIcons: return "Tuck menu bar icons away behind an arrow."
+        case .nowPlaying: return "A music player for Spotify and Apple Music around the notch."
         }
     }
 
@@ -45,6 +53,9 @@ enum Feature: String, CaseIterable, Identifiable {
     var enabledByDefault: Bool {
         [.systemMonitor, .screenshots, .clipboard, .displays].contains(self)
     }
+
+    /// Optional additions, listed in their own sidebar section.
+    var isExtra: Bool { self == .hiddenIcons || self == .nowPlaying }
 
     var defaultsKey: String { "feature.\(rawValue).enabled" }
 }

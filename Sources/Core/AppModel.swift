@@ -11,6 +11,8 @@ final class AppModel: ObservableObject {
     let clipboard = ClipboardService()
     let mouse = MouseService()
     let displays = DisplayService()
+    let hiddenIcons = HiddenIconsService()
+    let nowPlaying = NowPlayingService()
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -57,6 +59,16 @@ final class AppModel: ObservableObject {
             displays.start()
         } else {
             displays.stop()
+        }
+        if enabled.contains(.hiddenIcons) {
+            hiddenIcons.start()
+        } else {
+            hiddenIcons.stop()
+        }
+        if enabled.contains(.nowPlaying) {
+            nowPlaying.start()
+        } else {
+            nowPlaying.stop()
         }
     }
 }
