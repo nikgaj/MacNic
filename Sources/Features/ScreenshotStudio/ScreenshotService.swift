@@ -92,7 +92,9 @@ final class ScreenshotService: ObservableObject {
         isCapturing = false
         // No file means the user cancelled with Escape.
         guard FileManager.default.fileExists(atPath: url.path),
-              let source = CGImageSourceCreateWithURL(url as CFURL, nil),
+              // Loaded into memory, because the file may be gone before the image is decoded.
+              let data = try? Data(contentsOf: url),
+              let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return }
 
         let scale = NSScreen.main?.backingScaleFactor ?? 2
@@ -123,15 +125,22 @@ final class ScreenshotService: ObservableObject {
         }
     }
 
-    static func copyToClipboard(_ image: CGImage, scale: CGFloat) {
-        let rep = NSBitmapImageRep(cgImage: image)
-        rep.size = NSSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
-        guard let png = rep.representation(using: .png, properties: [:]) else { return }
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setData(png, forType: .png)
-        if let tiff = rep.tiffRepresentation {
-            pasteboard.setData(tiff, forType: .tiff)
+    private static let encodingQueue = DispatchQueue(label: "MacPilot.screenshots", qos: .userInitiated)
+
+    /// Encodes in the background, then copies. `completion` runs on the main thread once the image is on the clipboard.
+    static func copyToClipboard(_ image: CGImage, scale: CGFloat, completion: (() -> Void)? = nil) {
+        encodingQueue.async {
+            let rep = NSBitmapImageRep(cgImage: image)
+            rep.size = NSSize(width: CGFloat(image.width) / scale, height: CGFloat(image.height) / scale)
+            guard let png = rep.representation(using: .png, properties: [:]) else { return }
+            let tiff = rep.tiffRepresentation
+            DispatchQueue.main.async {
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.setData(png, forType: .png)
+                if let tiff { pasteboard.setData(tiff, forType: .tiff) }
+                completion?()
+            }
         }
     }
 }

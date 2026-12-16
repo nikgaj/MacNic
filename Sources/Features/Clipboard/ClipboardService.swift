@@ -1,6 +1,7 @@
 import AppKit
 import Carbon
 import CryptoKit
+import ImageIO
 
 enum ClipboardPrefs {
     static let maxItems = "clipboard.maxItems"
@@ -47,7 +48,14 @@ final class ClipboardService: ObservableObject {
     private var loaded = false
     private var saveWork: DispatchWorkItem?
     private lazy var panel = ClipboardPanel(service: self)
-    private var imageCache = NSCache<NSString, NSImage>()
+    /// Small previews only; full images are read from disk when pasted.
+    private let thumbnailCache: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.countLimit = 200
+        return cache
+    }()
+    /// Converts, hashes and stores new items. Serial, so items keep the order they were copied in.
+    private let processingQueue = DispatchQueue(label: "MacPilot.clipboard", qos: .userInitiated)
 
     private let storeDir: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -101,39 +109,57 @@ final class ClipboardService: ObservableObject {
         let count = pasteboard.changeCount
         guard count != lastChangeCount else { return }
         lastChangeCount = count
-        guard let item = readPasteboard() else { return }
-        insert(item)
+        guard let makeItem = readPasteboard() else { return }
+        processingQueue.async { [weak self] in
+            guard let item = makeItem() else { return }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if self.timer != nil {
+                    self.insert(item)
+                } else if let file = item.imageFile {
+                    // Turned off in the meantime.
+                    self.removeImageFile(file)
+                }
+            }
+        }
     }
 
-    private func readPasteboard() -> ClipItem? {
+    /// Reads the raw contents on the main thread. The returned closure does the slow part
+    /// (image conversion, hashing, writing) and is safe to run in the background.
+    private func readPasteboard() -> (() -> ClipItem?)? {
         let types = Set((pasteboard.types ?? []).map(\.rawValue))
         guard types.isDisjoint(with: Self.ignoredTypes) else { return nil }
         let source = NSWorkspace.shared.frontmostApplication?.localizedName
 
         if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
            !urls.isEmpty {
-            let hash = Self.hash(Data(urls.map(\.path).joined(separator: "\n").utf8))
-            return ClipItem(kind: .files, fileURLs: urls, sourceApp: source, contentHash: hash)
+            return {
+                let hash = Self.hash(Data(urls.map(\.path).joined(separator: "\n").utf8))
+                return ClipItem(kind: .files, fileURLs: urls, sourceApp: source, contentHash: hash)
+            }
         }
 
         if let data = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff),
-           let png = Self.pngData(from: data) {
-            let hash = Self.hash(png)
-            var item = ClipItem(kind: .image, sourceApp: source, contentHash: hash)
-            let name = "\(item.id.uuidString).png"
-            do {
-                try FileManager.default.createDirectory(at: storeDir, withIntermediateDirectories: true)
-                try png.write(to: storeDir.appendingPathComponent(name))
-                item.imageFile = name
-                return item
-            } catch {
-                return nil
+           Self.isImage(data) {
+            let dir = storeDir
+            return {
+                guard let png = Self.pngData(from: data) else { return nil }
+                var item = ClipItem(kind: .image, sourceApp: source, contentHash: Self.hash(png))
+                let name = "\(item.id.uuidString).png"
+                do {
+                    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                    try png.write(to: dir.appendingPathComponent(name))
+                    item.imageFile = name
+                    return item
+                } catch {
+                    return nil
+                }
             }
         }
 
         if let text = pasteboard.string(forType: .string),
            !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return ClipItem(kind: .text, text: text, sourceApp: source, contentHash: Self.hash(Data(text.utf8)))
+            return { ClipItem(kind: .text, text: text, sourceApp: source, contentHash: Self.hash(Data(text.utf8))) }
         }
         return nil
     }
@@ -144,7 +170,8 @@ final class ClipboardService: ObservableObject {
             var existing = items.remove(at: index)
             existing.date = item.date
             items.insert(existing, at: 0)
-            if let file = item.imageFile { removeImageFile(file) }
+            // Drop the duplicate's file, unless this is the same item being copied from history.
+            if let file = item.imageFile, file != existing.imageFile { removeImageFile(file) }
         } else {
             items.insert(item, at: 0)
         }
@@ -225,11 +252,19 @@ final class ClipboardService: ObservableObject {
         scheduleSave()
     }
 
-    func image(for item: ClipItem) -> NSImage? {
+    /// A small preview of an image item, for lists.
+    func thumbnail(for item: ClipItem) -> NSImage? {
         guard let file = item.imageFile else { return nil }
-        if let cached = imageCache.object(forKey: file as NSString) { return cached }
-        guard let image = NSImage(contentsOf: storeDir.appendingPathComponent(file)) else { return nil }
-        imageCache.setObject(image, forKey: file as NSString)
+        if let cached = thumbnailCache.object(forKey: file as NSString) { return cached }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 256,
+        ]
+        guard let source = CGImageSourceCreateWithURL(storeDir.appendingPathComponent(file) as CFURL, nil),
+              let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        let image = NSImage(cgImage: cgImage, size: .zero)
+        thumbnailCache.setObject(image, forKey: file as NSString)
         return image
     }
 
@@ -277,7 +312,7 @@ final class ClipboardService: ObservableObject {
     }
 
     private func removeImageFile(_ name: String) {
-        imageCache.removeObject(forKey: name as NSString)
+        thumbnailCache.removeObject(forKey: name as NSString)
         try? FileManager.default.removeItem(at: storeDir.appendingPathComponent(name))
     }
 
@@ -285,6 +320,12 @@ final class ClipboardService: ObservableObject {
 
     private static func hash(_ data: Data) -> String {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    /// Checks the header only, so it's cheap.
+    private static func isImage(_ data: Data) -> Bool {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return false }
+        return CGImageSourceGetCount(source) > 0
     }
 
     private static func pngData(from data: Data) -> Data? {

@@ -43,7 +43,7 @@ struct MouseTrackpadView: View {
 
             Section {
                 Toggle("Turn off pointer acceleration", isOn: $disableAcceleration)
-                if disableAcceleration {
+                if disableAcceleration && MouseService.supportsPointerSpeed {
                     HStack {
                         Text("Speed")
                         Slider(value: $pointerSpeed, in: 0...1) {
@@ -54,6 +54,10 @@ struct MouseTrackpadView: View {
                             Image(systemName: "hare")
                         }
                         .labelsHidden()
+                        Text(String(format: "%.2f×", MouseService.speedMultiplier(pointerSpeed)))
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .frame(width: 48, alignment: .trailing)
                     }
                 }
                 if service.mice.isEmpty {

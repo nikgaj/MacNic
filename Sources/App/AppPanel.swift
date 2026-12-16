@@ -87,7 +87,7 @@ struct AppPanel: View {
                 ScrollView {
                     LazyVStack(spacing: 2) {
                         ForEach(items) { item in
-                            ClipRow(item: item, image: clipboard.image(for: item), selected: hovered == item.id)
+                            ClipRow(item: item, image: clipboard.thumbnail(for: item), selected: hovered == item.id)
                                 .contentShape(Rectangle())
                                 .onHover { inside in
                                     if inside { hovered = item.id } else if hovered == item.id { hovered = nil }

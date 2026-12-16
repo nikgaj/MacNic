@@ -321,8 +321,9 @@ struct AnnotationEditorView: View {
     private func copy(andClose: Bool) {
         commitText()
         guard let image = document.renderedImage() else { return }
-        ScreenshotService.copyToClipboard(image, scale: document.scale)
-        if andClose { close() } else { flash("Copied") }
+        ScreenshotService.copyToClipboard(image, scale: document.scale) {
+            if andClose { close() } else { flash("Copied") }
+        }
     }
 
     private func save() {

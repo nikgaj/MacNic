@@ -22,6 +22,7 @@ final class ProcessMonitor: ObservableObject {
 
     private var timer: Timer?
     private var viewers = 0
+    // Sampling state; touched only on `queue`.
     private var lastCPUTime: [pid_t: UInt64] = [:]
     private var lastSample: UInt64 = 0
     private var names: [pid_t: (name: String, isApp: Bool)] = [:]
@@ -52,9 +53,13 @@ final class ProcessMonitor: ObservableObject {
         guard viewers == 0 else { return }
         timer?.invalidate()
         timer = nil
-        lastCPUTime.removeAll()
-        names.removeAll()
         processes = []
+        // A sample may still be running, so clear its state on the same queue.
+        queue.async { [weak self] in
+            self?.lastCPUTime.removeAll()
+            self?.names.removeAll()
+            self?.lastSample = 0
+        }
     }
 
     func top(by keyPath: KeyPath<ProcessUsage, Double>, limit: Int = 8) -> [ProcessUsage] {

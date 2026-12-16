@@ -58,7 +58,7 @@ struct ClipboardView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(results) { item in
-                    ClipRow(item: item, image: service.image(for: item))
+                    ClipRow(item: item, image: service.thumbnail(for: item))
                         .contextMenu { menu(for: item) }
                         .onTapGesture(count: 2) { service.copy(item) }
                 }

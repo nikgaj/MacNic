@@ -156,7 +156,7 @@ struct ClipboardPanelView: View {
                     ScrollView {
                         LazyVStack(spacing: 2) {
                             ForEach(Array(results.enumerated()), id: \.element.id) { index, item in
-                                ClipRow(item: item, image: service.image(for: item), selected: index == model.selectedIndex)
+                                ClipRow(item: item, image: service.thumbnail(for: item), selected: index == model.selectedIndex)
                                     .id(item.id)
                                     .contentShape(Rectangle())
                                     .onTapGesture { choose(item) }

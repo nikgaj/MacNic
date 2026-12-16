@@ -59,6 +59,7 @@ final class SystemMonitor: ObservableObject {
     private var lastNetwork: (inBytes: UInt64, outBytes: UInt64, time: Date)?
     private var tick = 0
     private var interval: TimeInterval = 2
+    private let diskQueue = DispatchQueue(label: "MacPilot.disk", qos: .utility)
 
     func start() {
         guard timer == nil else { return }
@@ -109,10 +110,7 @@ final class SystemMonitor: ObservableObject {
             next.networkOut = net.outRate
         }
         // Disk changes slowly; refresh about every 30 s.
-        if tick % max(1, Int(30 / interval)) == 0, let disk = Self.readDisk() {
-            next.diskUsed = disk.used
-            next.diskTotal = disk.total
-        }
+        if tick % max(1, Int(30 / interval)) == 0 { refreshDisk() }
         next.battery = Self.readBattery()
         next.gpuUsage = Self.readGPU()
         tick += 1
@@ -121,6 +119,20 @@ final class SystemMonitor: ObservableObject {
         append(next.cpuUsage, to: &cpuHistory)
         append(next.memoryUsage, to: &memoryHistory)
         if let gpu = next.gpuUsage { append(gpu, to: &gpuHistory) }
+    }
+
+    /// Reading free space can take tens of milliseconds, so it stays off the main thread.
+    private func refreshDisk() {
+        diskQueue.async { [weak self] in
+            guard let disk = Self.readDisk() else { return }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                var next = self.snapshot
+                next.diskUsed = disk.used
+                next.diskTotal = disk.total
+                self.snapshot = next
+            }
+        }
     }
 
     private func append(_ value: Double, to history: inout [Double]) {

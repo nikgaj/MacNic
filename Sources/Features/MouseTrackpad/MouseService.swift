@@ -19,7 +19,7 @@ final class MouseService: ObservableObject {
     @Published private(set) var mice: [String] = []
 
     // Cached settings, read by the event tap callback.
-    private struct Settings {
+    private struct Settings: Equatable {
         var reverseVertical = true
         var reverseHorizontal = false
         var reverseTrackpad = false
@@ -36,13 +36,35 @@ final class MouseService: ObservableObject {
     private var defaultsObserver: NSObjectProtocol?
     private var running = false
 
-    private let hidClient = IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
-    /// Original property values per HID service, so they can be restored.
-    private var originals: [UInt64: (acceleration: CFTypeRef?, resolution: CFTypeRef?)] = [:]
+    private let hidClient = MouseService.makeHIDClient()
+    private var pointerModified = false
+    private var quitObserver: NSObjectProtocol?
     private var lastServiceIDs: Set<UInt64> = []
 
     private static let accelerationKey = "HIDMouseAcceleration" as CFString
-    private static let resolutionKey = "HIDPointerResolution" as CFString
+    private static let linearKey = "HIDUseLinearScalingMouseAcceleration" as CFString
+
+    /// Constant pointer speed (linear scaling) was added in macOS 14.
+    static var supportsPointerSpeed: Bool {
+        if #available(macOS 14, *) { return true }
+        return false
+    }
+
+    /// Linear scaling can't be set through the public "simple" client, so use the full one (private API in IOKit).
+    private static func makeHIDClient() -> IOHIDEventSystemClient {
+        typealias CreateFn = @convention(c) (CFAllocator?) -> Unmanaged<IOHIDEventSystemClient>?
+        let handle = dlopen("/System/Library/Frameworks/IOKit.framework/IOKit", RTLD_NOW)
+        if let symbol = dlsym(handle, "IOHIDEventSystemClientCreate"),
+           let client = unsafeBitCast(symbol, to: CreateFn.self)(kCFAllocatorDefault)?.takeRetainedValue() {
+            return client
+        }
+        return IOHIDEventSystemClientCreateSimpleClient(kCFAllocatorDefault)
+    }
+
+    /// Pointer speed multiplier for a slider position: 0 → 0.25×, 0.5 → 1×, 1 → 4×.
+    static func speedMultiplier(_ speed: Double) -> Double {
+        pow(4, 2 * speed - 1)
+    }
 
     init() {
         UserDefaults.standard.register(defaults: [
@@ -68,9 +90,15 @@ final class MouseService: ObservableObject {
         defaultsObserver = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            self?.reloadSettings()
-            self?.applyPointerSettings()
+            // This fires for every MacPilot setting; only react to mouse settings.
+            guard let self else { return }
+            let previous = self.settings
+            self.reloadSettings()
+            if self.settings != previous { self.applyPointerSettings() }
         }
+        quitObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in self?.restorePointerSettings() }
 
         // Retries the tap once permission is granted, and re-applies settings to newly connected mice.
         let timer = Timer(timeInterval: 3, repeats: true) { [weak self] _ in self?.watchdogTick() }
@@ -85,6 +113,8 @@ final class MouseService: ObservableObject {
         watchdog = nil
         if let defaultsObserver { NotificationCenter.default.removeObserver(defaultsObserver) }
         defaultsObserver = nil
+        if let quitObserver { NotificationCenter.default.removeObserver(quitObserver) }
+        quitObserver = nil
         removeTap()
         restorePointerSettings()
     }
@@ -108,8 +138,12 @@ final class MouseService: ObservableObject {
         } else if let tap, !CGEvent.tapIsEnabled(tap: tap) {
             CGEvent.tapEnable(tap: tap, enable: true)
         }
-        let ids = Set(mouseServices().map(\.id))
-        if ids != lastServiceIDs { applyPointerSettings() }
+        let services = mouseServices()
+        // macOS resets the speed when its own mouse settings change, so check that ours is still in place.
+        let wasReset = settings.disableAcceleration && services.contains {
+            (IOHIDServiceClientCopyProperty($0.client, Self.accelerationKey) as? NSNumber)?.intValue != targetAcceleration
+        }
+        if wasReset || Set(services.map(\.id)) != lastServiceIDs { applyPointerSettings() }
     }
 
     // MARK: Scroll event tap
@@ -234,33 +268,35 @@ final class MouseService: ObservableObject {
             return
         }
 
-        // Linear pointer movement; speed comes from the resolution (lower is faster).
-        // speed 0 → 1600 (slow), 0.5 → 400 (macOS default), 1 → 100 (fast).
-        let resolution = 400 * pow(4, 1 - 2 * settings.pointerSpeed)
+        pointerModified = true
         for service in services {
-            if originals[service.id] == nil {
-                originals[service.id] = (
-                    IOHIDServiceClientCopyProperty(service.client, Self.accelerationKey),
-                    IOHIDServiceClientCopyProperty(service.client, Self.resolutionKey)
-                )
+            if Self.supportsPointerSpeed {
+                IOHIDServiceClientSetProperty(service.client, Self.linearKey, NSNumber(value: 1))
             }
-            IOHIDServiceClientSetProperty(service.client, Self.accelerationKey, NSNumber(value: -65536))
-            IOHIDServiceClientSetProperty(service.client, Self.resolutionKey, NSNumber(value: Int(resolution * 65536)))
+            IOHIDServiceClientSetProperty(service.client, Self.accelerationKey, NSNumber(value: targetAcceleration))
         }
     }
 
+    /// With linear scaling this is a constant speed multiplier (16.16 fixed point).
+    /// Before macOS 14, a negative value turns acceleration off, at a fixed speed.
+    private var targetAcceleration: Int {
+        Self.supportsPointerSpeed ? Int(Self.speedMultiplier(settings.pointerSpeed) * 65536) : -65536
+    }
+
+    /// Back to the speed and acceleration chosen in System Settings.
     private func restorePointerSettings() {
-        guard !originals.isEmpty else { return }
+        guard pointerModified else { return }
+        pointerModified = false
+        let global = UserDefaults.standard
+        // 0.6875 is the macOS default when the user never changed the tracking speed.
+        let scaling = (global.object(forKey: "com.apple.mouse.scaling") as? NSNumber)?.doubleValue ?? 0.6875
+        let linear = global.bool(forKey: "com.apple.mouse.linear")
         for service in mouseServices() {
-            guard let original = originals[service.id] else { continue }
-            if let acceleration = original.acceleration {
-                IOHIDServiceClientSetProperty(service.client, Self.accelerationKey, acceleration)
+            if Self.supportsPointerSpeed {
+                IOHIDServiceClientSetProperty(service.client, Self.linearKey, NSNumber(value: linear ? 1 : 0))
             }
-            if let resolution = original.resolution {
-                IOHIDServiceClientSetProperty(service.client, Self.resolutionKey, resolution)
-            }
+            IOHIDServiceClientSetProperty(service.client, Self.accelerationKey, NSNumber(value: Int(scaling * 65536)))
         }
-        originals.removeAll()
     }
 
     static var hasAccessibility: Bool { AXIsProcessTrusted() }
