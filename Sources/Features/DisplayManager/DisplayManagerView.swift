@@ -5,6 +5,7 @@ struct DisplayManagerView: View {
 
     var body: some View {
         Form {
+            DarkModeSection()
             ForEach(service.displays) { display in
                 Section {
                     BrightnessSlider(display: display)
@@ -146,16 +147,7 @@ struct ResolutionSlider: View {
 
     @State private var pending: Double?
 
-    /// One mode per size, preferring the sharper HiDPI version, smallest first.
-    private var steps: [DisplayModeOption] {
-        var bySize: [String: DisplayModeOption] = [:]
-        for mode in display.resolutions {
-            let key = "\(mode.width)x\(mode.height)"
-            if let existing = bySize[key], existing.isHiDPI || !mode.isHiDPI { continue }
-            bySize[key] = mode
-        }
-        return bySize.values.sorted { ($0.width, $0.height) < ($1.width, $1.height) }
-    }
+    private var steps: [DisplayModeOption] { display.sizes }
 
     private var currentIndex: Int {
         guard let current = display.currentMode else { return 0 }

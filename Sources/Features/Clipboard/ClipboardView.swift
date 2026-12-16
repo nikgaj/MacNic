@@ -4,6 +4,7 @@ struct ClipboardView: View {
     @EnvironmentObject private var service: ClipboardService
     @AppStorage(ClipboardPrefs.maxItems) private var maxItems = 200
     @AppStorage(ClipboardPrefs.autoPaste) private var autoPaste = true
+    @AppStorage(ClipboardPrefs.showInMenuBar) private var showInMenuBar = true
     @AppStorage(ClipboardPrefs.showToast) private var showToast = false
 
     @State private var query = ""
@@ -30,6 +31,7 @@ struct ClipboardView: View {
     private var settings: some View {
         Form {
             Section {
+                Toggle("Show clipboard icon in the menu bar", isOn: $showInMenuBar)
                 ShortcutRecorder(action: .clipboardPanel)
                 Picker("Keep", selection: $maxItems) {
                     ForEach([50, 100, 200, 500, 1000], id: \.self) { Text("\($0) items").tag($0) }
@@ -48,7 +50,7 @@ struct ClipboardView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: autoPaste && !hasAccessibility ? 270 : 230)
+        .frame(height: autoPaste && !hasAccessibility ? 310 : 270)
     }
 
     private var history: some View {

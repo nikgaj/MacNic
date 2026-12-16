@@ -5,7 +5,6 @@ struct MenuBarPanel: View {
     @EnvironmentObject private var features: FeatureManager
     @EnvironmentObject private var monitor: SystemMonitor
     @EnvironmentObject private var screenshots: ScreenshotService
-    @EnvironmentObject private var clipboard: ClipboardService
     @EnvironmentObject private var displays: DisplayService
     @ObservedObject private var shortcuts = ShortcutCenter.shared
     @ObservedObject private var workspaces = AppModel.shared.workspaces
@@ -28,7 +27,8 @@ struct MenuBarPanel: View {
                 HStack {
                     Text("Network").foregroundStyle(.secondary)
                     Spacer()
-                    Text("↓ \(StatFormat.rate(s.networkIn))   ↑ \(StatFormat.rate(s.networkOut))").monospacedDigit()
+                    (Text("↓ \(StatFormat.rate(s.networkIn))   ").foregroundColor(MenuBarColors.download)
+                        + Text("↑ \(StatFormat.rate(s.networkOut))").foregroundColor(MenuBarColors.upload)).monospacedDigit()
                 }
                 Divider()
             }
@@ -44,11 +44,8 @@ struct MenuBarPanel: View {
                 MenuRow(title: "Capture Area", shortcut: shortcuts.shortcut(for: .captureArea)) { screenshots.capture(.area) }
                 MenuRow(title: "Capture Window", shortcut: shortcuts.shortcut(for: .captureWindow)) { screenshots.capture(.window) }
                 MenuRow(title: "Capture Full Screen", shortcut: shortcuts.shortcut(for: .captureFullScreen)) { screenshots.capture(.fullScreen) }
-                Divider()
-            }
-
-            if features.isEnabled(.clipboard) {
-                MenuRow(title: "Clipboard History", shortcut: shortcuts.shortcut(for: .clipboardPanel)) { clipboard.showPanel() }
+                MenuRow(title: "Copy Text from Screen", shortcut: shortcuts.shortcut(for: .captureText)) { screenshots.capture(.text) }
+                MenuRow(title: "Pick Color", shortcut: shortcuts.shortcut(for: .pickColor)) { screenshots.pickColor() }
                 Divider()
             }
 
@@ -58,6 +55,10 @@ struct MenuBarPanel: View {
                 }
                 Divider()
             }
+
+            if features.isEnabled(.quickTools) { QuickToolsRows() }
+            DarkModeRow()
+            Divider()
 
             Button("Open MacNic…") {
                 AppWindows.showMain()

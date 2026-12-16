@@ -9,8 +9,8 @@ settings:
     # The app was called MacPilot before. Keeping its ID keeps everyone's settings and permissions.
     PRODUCT_BUNDLE_IDENTIFIER: com.macpilot.app
     PRODUCT_NAME: MacNic
-    MARKETING_VERSION: "1.2.1"
-    CURRENT_PROJECT_VERSION: "6"
+    MARKETING_VERSION: "1.3.0"
+    CURRENT_PROJECT_VERSION: "7"
     SWIFT_VERSION: "5.0"
     MACOSX_DEPLOYMENT_TARGET: "13.0"
     GENERATE_INFOPLIST_FILE: YES

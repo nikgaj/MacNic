@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Combine
 
-/// Owns MacNic's menu bar items: one per stat (or one combined item), plus the app icon.
+/// Owns MacNic's menu bar items: one per stat (or one combined item), plus the clipboard and app icons.
 @MainActor
 final class StatusBarController: NSObject, NSPopoverDelegate {
     private let model: AppModel
@@ -19,6 +19,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     private static let appKey = "app"
     private static let combinedKey = "combined"
+    private static let clipboardKey = "clipboard"
 
     init(model: AppModel) {
         self.model = model
@@ -31,6 +32,12 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
                 self?.configStamp += 1
                 self?.refresh()
             }
+            .store(in: &cancellables)
+        NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
+            .map { _ in UserDefaults.standard.bool(forKey: ClipboardPrefs.showInMenuBar) }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.refresh() }
             .store(in: &cancellables)
         model.systemMonitor.$snapshot
             .receive(on: DispatchQueue.main)
@@ -67,6 +74,9 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         // The combined item already contains the app's actions; otherwise show the app icon when asked,
         // and always when nothing else is in the menu bar.
         let needsAppIcon = keys.isEmpty || (config.layout == .separate && config.showAppIcon)
+        if model.features.isEnabled(.clipboard), UserDefaults.standard.bool(forKey: ClipboardPrefs.showInMenuBar) {
+            keys.append(Self.clipboardKey)
+        }
         if needsAppIcon { keys.append(Self.appKey) }
         return keys
     }
@@ -110,6 +120,9 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             case Self.appKey:
                 image = NSImage(systemSymbolName: "gauge.with.dots.needle.33percent", accessibilityDescription: "MacNic")
                 image?.isTemplate = true
+            case Self.clipboardKey:
+                image = NSImage(systemSymbolName: Feature.clipboard.systemImage, accessibilityDescription: "Clipboard history")
+                image?.isTemplate = true
             case Self.combinedKey:
                 image = MenuBarStatsView.renderImage(config: config, data: data)
             default:
@@ -137,18 +150,19 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         if let module = MenuBarModule(rawValue: key) {
             content = AnyView(ModuleDetailView(module: module)
                 .environmentObject(model.systemMonitor))
+        } else if key == Self.clipboardKey {
+            content = AnyView(ClipboardMenuPanel(close: { [weak self] in self?.closePopover() })
+                .environmentObject(model.clipboard))
         } else if key == Self.appKey {
             content = AnyView(AppPanel(close: { [weak self] in self?.closePopover() })
                 .environmentObject(model.features)
                 .environmentObject(model.screenshots)
-                .environmentObject(model.clipboard)
                 .environmentObject(model.displays))
         } else {
             content = AnyView(MenuBarPanel()
                 .environmentObject(model.features)
                 .environmentObject(model.systemMonitor)
                 .environmentObject(model.screenshots)
-                .environmentObject(model.clipboard)
                 .environmentObject(model.displays))
         }
 

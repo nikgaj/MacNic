@@ -5,15 +5,16 @@ An all-in-one macOS menu bar utility. Every feature can be turned on or off sepa
 | Feature | What it does | Similar to |
 |---|---|---|
 | System Monitor | CPU, GPU, memory, network, disk and battery stats in the menu bar, with a panel per stat showing which processes use the most (and Quit / Force Quit buttons) | Stats |
-| Screenshots | Capture an area, window or the full screen. Every capture goes to the clipboard; an editor (arrow, box, highlight, pen, text, pixelate) can open after each one | Shottr |
+| Screenshots | Capture an area, window or the full screen. Every capture goes to the clipboard; an editor (arrow, box, highlight, pen, text, pixelate) can open after each one. Also copies text from the screen and picks colors | Shottr, TextSniper |
 | Clipboard | Searchable clipboard history (text, images, files) with a global shortcut and pinning | Maccy / Paste |
-| Mouse & Trackpad | Reverse scrolling for the mouse only, fixed scroll distance, turn off pointer acceleration | LinearMouse |
-| Displays | Resolution and refresh rate, brightness (built-in screen, DDC for external monitors, software dimming as a fallback) | BetterDisplay |
+| Mouse & Trackpad | Reverse scrolling for the mouse only, fixed scroll distance, turn off pointer acceleration, trackpad pointer and scrolling speed | LinearMouse |
+| Displays | Resolution and refresh rate, brightness (built-in screen, DDC for external monitors, software dimming as a fallback), dark mode switch | BetterDisplay |
 | Hidden Icons (off by default) | Hide menu bar icons behind an arrow, with auto-hide, show on hover and an optional shortcut | Bartender |
 | Now Playing (off by default) | Shows the current song from Spotify or Apple Music around the notch, with playback controls on hover | NotchNook |
 | Workspaces (off by default) | Opens a set of apps and puts their windows in place, with a saved layout for each monitor setup | Moom, Stay |
+| Quick Tools (off by default) | Keep awake for a set time, mute every microphone, hide desktop icons | Amphetamine, One Switch |
 
-MacNic lives in the menu bar. Its Dock icon appears only while one of its windows is open. When macOS starts it at login, it goes straight to the menu bar without opening a window.
+MacNic lives in the menu bar. The clipboard has its own icon there, which can be turned off in Settings. Its Dock icon appears only while one of its windows is open. When macOS starts it at login, it goes straight to the menu bar without opening a window.
 
 ## Resource usage
 
@@ -40,7 +41,7 @@ For comparison, Stats typically uses 50 MB or more.
 - **Main window open:** the live charts, preview and tiles redraw on every update. This is the main extra cost, and it stops when the window is closed.
 - **Process lists** (CPU and Memory panels): sampled every 2 s, and only while a panel is open.
 - **Clipboard:** checks the clipboard's change counter every 0.5 s, which is very cheap. It reads the contents only when they change.
-- **Mouse:** the scroll event tap handles scroll events only. A 3-second check reapplies settings when a mouse is plugged in.
+- **Mouse:** the scroll event tap handles scroll events only. A 3-second check reapplies settings when a mouse or trackpad is connected.
 - **Displays:** reacts only to display changes. DDC brightness writes go through a background queue that keeps only the latest slider value.
 - **Screenshots and shortcuts:** use no CPU until a shortcut is pressed.
 

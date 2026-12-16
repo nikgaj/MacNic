@@ -44,6 +44,7 @@ extension Feature {
         case .hiddenIcons: HiddenIconsView()
         case .nowPlaying: NowPlayingView()
         case .workspaces: WorkspacesView()
+        case .quickTools: QuickToolsView()
         }
     }
 }

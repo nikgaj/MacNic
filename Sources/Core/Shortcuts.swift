@@ -96,12 +96,14 @@ struct Shortcut: Codable, Hashable {
 // MARK: - Actions
 
 enum ShortcutAction: Hashable, Identifiable {
-    case captureArea, captureWindow, captureFullScreen, clipboardPanel, toggleHiddenIcons
+    case captureArea, captureWindow, captureFullScreen, clipboardPanel, toggleHiddenIcons, toggleDarkMode
+    case captureText, pickColor, toggleAwake, toggleMicrophone, toggleDesktopIcons
     /// Opens one of the user's workspaces.
     case workspace(UUID)
 
     /// The fixed actions. Workspaces come and go, and are loaded separately.
-    static let builtIn: [ShortcutAction] = [.captureArea, .captureWindow, .captureFullScreen, .clipboardPanel, .toggleHiddenIcons]
+    static let builtIn: [ShortcutAction] = [.captureArea, .captureWindow, .captureFullScreen, .clipboardPanel, .toggleHiddenIcons, .toggleDarkMode,
+                                           .captureText, .pickColor, .toggleAwake, .toggleMicrophone, .toggleDesktopIcons]
 
     /// Used in the saved settings, so these must not change.
     var id: String {
@@ -111,6 +113,12 @@ enum ShortcutAction: Hashable, Identifiable {
         case .captureFullScreen: return "captureFullScreen"
         case .clipboardPanel: return "clipboardPanel"
         case .toggleHiddenIcons: return "toggleHiddenIcons"
+        case .toggleDarkMode: return "toggleDarkMode"
+        case .captureText: return "captureText"
+        case .pickColor: return "pickColor"
+        case .toggleAwake: return "toggleAwake"
+        case .toggleMicrophone: return "toggleMicrophone"
+        case .toggleDesktopIcons: return "toggleDesktopIcons"
         case .workspace(let id): return "workspace.\(id.uuidString)"
         }
     }
@@ -122,6 +130,12 @@ enum ShortcutAction: Hashable, Identifiable {
         case .captureFullScreen: return "Capture full screen"
         case .clipboardPanel: return "Open clipboard history"
         case .toggleHiddenIcons: return "Show or hide icons"
+        case .toggleDarkMode: return "Switch dark mode"
+        case .captureText: return "Copy text from screen"
+        case .pickColor: return "Pick a color"
+        case .toggleAwake: return "Switch keep awake"
+        case .toggleMicrophone: return "Mute or unmute"
+        case .toggleDesktopIcons: return "Hide or show icons"
         case .workspace: return "Shortcut"
         }
     }
@@ -129,7 +143,8 @@ enum ShortcutAction: Hashable, Identifiable {
     var defaultShortcut: Shortcut? {
         switch self {
         case .captureArea: return Shortcut(keyCode: kVK_ANSI_2, modifiers: cmdKey | shiftKey)
-        case .captureWindow, .toggleHiddenIcons, .workspace: return nil
+        case .captureWindow, .toggleHiddenIcons, .toggleDarkMode, .captureText, .pickColor,
+             .toggleAwake, .toggleMicrophone, .toggleDesktopIcons, .workspace: return nil
         case .captureFullScreen: return Shortcut(keyCode: kVK_ANSI_1, modifiers: cmdKey | shiftKey)
         case .clipboardPanel: return Shortcut(keyCode: kVK_ANSI_V, modifiers: cmdKey | optionKey)
         }

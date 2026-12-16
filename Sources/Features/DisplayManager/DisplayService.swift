@@ -61,6 +61,27 @@ struct DisplayInfo: Identifiable {
         }
     }
 
+    /// One mode per size, preferring the sharper HiDPI version, smallest first.
+    var sizes: [DisplayModeOption] {
+        var bySize: [String: DisplayModeOption] = [:]
+        for mode in resolutions {
+            let key = "\(mode.width)x\(mode.height)"
+            if let existing = bySize[key], existing.isHiDPI || !mode.isHiDPI { continue }
+            bySize[key] = mode
+        }
+        return bySize.values.sorted { ($0.width, $0.height) < ($1.width, $1.height) }
+    }
+
+    /// Sizes with the screen's own shape, from smallest to largest text.
+    var textSizes: [DisplayModeOption] {
+        guard let native = sizes.last, native.height > 0 else { return [] }
+        let shape = Double(native.width) / Double(native.height)
+        return sizes.reversed().filter { mode in
+            let isCurrent = mode.width == currentMode?.width && mode.height == currentMode?.height
+            return isCurrent || abs(Double(mode.width) / Double(max(mode.height, 1)) - shape) < 0.03
+        }
+    }
+
     /// Refresh rates available at the current resolution.
     var refreshOptions: [DisplayModeOption] {
         guard let currentMode else { return [] }
@@ -246,7 +267,30 @@ final class DisplayService: ObservableObject {
         refresh()
     }
 
+    /// The refresh rate the user wants per display, and the mode we last switched to.
+    /// Some sizes don't offer that rate, so it's remembered for when the size changes back.
+    private var wantedRate: [CGDirectDisplayID: (rate: Double, lastMode: Int32)] = [:]
+
+    private func keepingRate(_ mode: DisplayModeOption, for id: CGDirectDisplayID) -> DisplayModeOption {
+        guard let display = displays.first(where: { $0.id == id }), let current = display.currentMode else { return mode }
+        let chosen = Self.mode(mode, in: display.modes, current: current, wanted: wantedRate[id])
+        wantedRate[id] = (chosen.rate, chosen.mode.id)
+        return chosen.mode
+    }
+
+    static func mode(_ mode: DisplayModeOption, in modes: [DisplayModeOption], current: DisplayModeOption,
+                     wanted: (rate: Double, lastMode: Int32)?) -> (mode: DisplayModeOption, rate: Double) {
+        // Same size: the user is picking a rate.
+        if mode.resolutionKey == current.resolutionKey { return (mode, mode.refreshRate) }
+        // If it was changed elsewhere since, that choice counts instead.
+        let rate = wanted.flatMap { $0.lastMode == current.id ? $0.rate : nil } ?? current.refreshRate
+        let best = modes.filter { $0.resolutionKey == mode.resolutionKey }
+            .min { abs($0.refreshRate - rate) < abs($1.refreshRate - rate) }
+        return (best ?? mode, rate)
+    }
+
     func setMode(_ mode: DisplayModeOption, for display: CGDirectDisplayID) {
+        let mode = keepingRate(mode, for: display)
         guard let cgMode = cgModes[display]?[mode.id] else { return }
         var config: CGDisplayConfigRef?
         guard CGBeginDisplayConfiguration(&config) == .success else { return }

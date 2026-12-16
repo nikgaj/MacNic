@@ -52,7 +52,9 @@ struct StatsView: View {
 
     private func card<Accessory: View>(_ module: MenuBarModule, value: String, detail: String,
                                        @ViewBuilder accessory: () -> Accessory) -> some View {
-        StatCard(title: module.title, value: value, detail: detail, selected: selected == module, accessory: accessory)
+        StatCard(title: module.title, value: value, detail: detail, selected: selected == module,
+                 valueColor: module == .network ? MenuBarColors.download : .primary,
+                 detailColor: module == .network ? MenuBarColors.upload : .secondary, accessory: accessory)
             .contentShape(Rectangle())
             .onTapGesture { selected = module }
             .help("Show \(module.title) details")
@@ -100,7 +102,7 @@ private struct MenuBarEditor: View {
                 .frame(width: 300)
                 if config.layout == .separate {
                     Toggle("Show MacNic icon", isOn: $config.showAppIcon)
-                        .help("A small icon for screenshots, clipboard and brightness. Shown anyway when no stats are visible.")
+                        .help("A small icon for screenshots, brightness and dark mode. Shown anyway when no stats are visible.")
                 }
             }
 
@@ -453,13 +455,15 @@ struct StatCard<Accessory: View>: View {
     let value: String
     let detail: String
     var selected = false
+    var valueColor = Color.primary
+    var detailColor = Color.secondary
     @ViewBuilder var accessory: Accessory
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             Text(title).font(.caption).foregroundStyle(.secondary).textCase(.uppercase)
-            Text(value).font(.title2.monospacedDigit()).fontWeight(.semibold)
-            Text(detail).font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+            Text(value).font(.title2.monospacedDigit()).fontWeight(.semibold).foregroundStyle(valueColor)
+            Text(detail).font(.callout.monospacedDigit()).foregroundStyle(detailColor)
             accessory
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -512,7 +516,8 @@ struct ColorfulModeToggle: View {
                     ColorDot(color: MenuBarColors.good, label: "Good")
                     ColorDot(color: MenuBarColors.warning, label: "Getting high / battery low")
                     ColorDot(color: MenuBarColors.critical, label: "Critical")
-                    ColorDot(color: MenuBarColors.network, label: "Network")
+                    ColorDot(color: MenuBarColors.download, label: "Download")
+                    ColorDot(color: MenuBarColors.upload, label: "Upload")
                 }
                 .font(.caption)
             }

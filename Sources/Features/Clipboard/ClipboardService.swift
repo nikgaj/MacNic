@@ -8,6 +8,8 @@ enum ClipboardPrefs {
     static let autoPaste = "clipboard.autoPaste"
     /// Show a short message after something is copied.
     static let showToast = "clipboard.showToast"
+    /// Show the clipboard's own icon in the menu bar.
+    static let showInMenuBar = "clipboard.showInMenuBar"
 }
 
 struct ClipItem: Identifiable, Codable, Equatable {
@@ -99,6 +101,7 @@ final class ClipboardService: ObservableObject {
             ClipboardPrefs.maxItems: 200,
             ClipboardPrefs.autoPaste: true,
             ClipboardPrefs.showToast: false,
+            ClipboardPrefs.showInMenuBar: true,
         ])
     }
 

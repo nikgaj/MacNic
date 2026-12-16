@@ -14,10 +14,14 @@ final class AppModel: ObservableObject {
     let hiddenIcons = HiddenIconsService()
     let nowPlaying = NowPlayingService()
     let workspaces = WorkspaceService()
+    let quickTools = QuickToolsService()
 
     private var cancellables = Set<AnyCancellable>()
 
     private init() {
+        // Works whichever features are on.
+        ShortcutCenter.shared.setHandler(.toggleDarkMode) { DarkMode.shared.toggle() }
+
         MenuBarConfigStore.shared.$config
             .map(\.updateInterval)
             .removeDuplicates()
@@ -75,6 +79,11 @@ final class AppModel: ObservableObject {
             workspaces.start()
         } else {
             workspaces.stop()
+        }
+        if enabled.contains(.quickTools) {
+            quickTools.start()
+        } else {
+            quickTools.stop()
         }
     }
 }

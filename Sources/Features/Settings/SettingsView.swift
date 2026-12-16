@@ -3,6 +3,8 @@ import ServiceManagement
 
 struct SettingsView: View {
     @ObservedObject private var menuBar = MenuBarConfigStore.shared
+    @EnvironmentObject private var features: FeatureManager
+    @AppStorage(ClipboardPrefs.showInMenuBar) private var showClipboard = true
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
@@ -28,6 +30,9 @@ struct SettingsView: View {
 
             Section("Menu bar") {
                 ColorfulModeToggle(isOn: $menuBar.config.isColorful)
+                Toggle("Show clipboard icon", isOn: $showClipboard)
+                    .disabled(!features.isEnabled(.clipboard))
+                    .help("Opens your clipboard history. Needs the Clipboard feature to be on.")
             }
 
             Section {

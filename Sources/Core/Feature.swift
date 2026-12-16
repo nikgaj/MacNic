@@ -11,6 +11,7 @@ enum Feature: String, CaseIterable, Identifiable {
     case hiddenIcons
     case nowPlaying
     case workspaces
+    case quickTools
 
     var id: String { rawValue }
 
@@ -24,6 +25,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .hiddenIcons: return "Hidden Icons"
         case .nowPlaying: return "Now Playing"
         case .workspaces: return "Workspaces"
+        case .quickTools: return "Quick Tools"
         }
     }
 
@@ -37,19 +39,21 @@ enum Feature: String, CaseIterable, Identifiable {
         case .hiddenIcons: return "eye.slash"
         case .nowPlaying: return "music.note"
         case .workspaces: return "rectangle.3.group"
+        case .quickTools: return "switch.2"
         }
     }
 
     var summary: String {
         switch self {
         case .systemMonitor: return "CPU, memory, network and disk stats in the menu bar."
-        case .screenshots: return "Capture to clipboard instantly, then annotate and edit."
+        case .screenshots: return "Capture to clipboard, annotate, copy text from the screen and pick colors."
         case .clipboard: return "Searchable clipboard history with a global hotkey."
         case .mouse: return "Per-device scroll direction, acceleration and smooth scrolling."
-        case .displays: return "Resolutions, HiDPI modes and external display brightness."
+        case .displays: return "Dark mode, resolutions, HiDPI modes and external display brightness."
         case .hiddenIcons: return "Tuck menu bar icons away behind an arrow."
         case .nowPlaying: return "A music player for Spotify and Apple Music around the notch."
         case .workspaces: return "Open a set of apps and put their windows in place, with one click or a shortcut."
+        case .quickTools: return "Keep your Mac awake, mute the microphone and hide desktop icons."
         }
     }
 
@@ -59,7 +63,7 @@ enum Feature: String, CaseIterable, Identifiable {
     }
 
     /// Optional additions, listed in their own sidebar section.
-    var isExtra: Bool { [.hiddenIcons, .nowPlaying, .workspaces].contains(self) }
+    var isExtra: Bool { [.hiddenIcons, .nowPlaying, .workspaces, .quickTools].contains(self) }
 
     var defaultsKey: String { "feature.\(rawValue).enabled" }
 }

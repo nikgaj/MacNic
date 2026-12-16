@@ -10,6 +10,9 @@ struct MouseTrackpadView: View {
     @AppStorage(MousePrefs.scrollLines) private var scrollLines = 3
     @AppStorage(MousePrefs.disableAcceleration) private var disableAcceleration = false
     @AppStorage(MousePrefs.pointerSpeed) private var pointerSpeed = 0.5
+    @AppStorage(MousePrefs.customTrackpadSpeed) private var customTrackpadSpeed = false
+    @AppStorage(MousePrefs.trackpadSpeed) private var trackpadSpeed = 1.0
+    @AppStorage(MousePrefs.trackpadScrollSpeed) private var trackpadScrollSpeed = 0.5
 
     var body: some View {
         Form {
@@ -44,21 +47,8 @@ struct MouseTrackpadView: View {
             Section {
                 Toggle("Turn off pointer acceleration", isOn: $disableAcceleration)
                 if disableAcceleration && MouseService.supportsPointerSpeed {
-                    HStack {
-                        Text("Speed")
-                        Slider(value: $pointerSpeed, in: 0...1) {
-                            Text("Speed")
-                        } minimumValueLabel: {
-                            Image(systemName: "tortoise")
-                        } maximumValueLabel: {
-                            Image(systemName: "hare")
-                        }
-                        .labelsHidden()
-                        Text(String(format: "%.2f×", MouseService.speedMultiplier(pointerSpeed)))
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                            .frame(width: 48, alignment: .trailing)
-                    }
+                        SpeedSlider(title: "Speed", value: $pointerSpeed, range: 0...1,
+                                label: String(format: "%.2f×", MouseService.speedMultiplier(pointerSpeed)))
                 }
                 if service.mice.isEmpty {
                     Text("No mouse connected").font(.caption).foregroundStyle(.secondary)
@@ -70,14 +60,87 @@ struct MouseTrackpadView: View {
             }
 
             Section {
-                Toggle("Reverse trackpad and Magic Mouse scrolling", isOn: $reverseTrackpad)
+                Toggle("Custom pointer speed", isOn: $customTrackpadSpeed)
+                    .onChange(of: customTrackpadSpeed) { on in
+                        // Start from the speed the user is used to.
+                        if on, UserDefaults.standard.persistentValue(MousePrefs.trackpadSpeed) == nil {
+                            trackpadSpeed = MouseService.systemTrackpadSpeed
+                        }
+                    }
+                if customTrackpadSpeed {
+                    SpeedSlider(title: "Pointer speed", value: $trackpadSpeed, range: 0...MouseService.maxTrackpadSpeed,
+                                label: String(format: "%.1f", trackpadSpeed))
+                }
+                if service.trackpads.isEmpty {
+                    Text("No trackpad active. A MacBook's own trackpad is off while the lid is closed.")
+                        .font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text("Connected: " + service.trackpads.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary)
+                }
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Click pressure, tap to click and gestures")
+                        Text("These are macOS's own settings.").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Open Trackpad Settings…", action: MouseService.openTrackpadSettings)
+                }
             } header: {
                 Text("Trackpad")
             } footer: {
-                Text("Flips the direction set in System Settings, for these devices only.")
+                Text("The fastest speed in System Settings is 3. Here you can go up to 5. Turning this off brings back your macOS speed.")
+            }
+
+            Section {
+                SpeedSlider(title: "Scrolling speed", value: $trackpadScrollSpeed, range: 0...1,
+                            label: String(format: "%.2f×", MouseService.speedMultiplier(trackpadScrollSpeed)),
+                            reset: trackpadScrollSpeed == 0.5 ? nil : { trackpadScrollSpeed = 0.5 })
+                Toggle("Reverse scrolling", isOn: $reverseTrackpad)
+            } header: {
+                Text("Trackpad and Magic Mouse scrolling")
+            } footer: {
+                Text("1.00× is the normal macOS speed. Reverse flips the direction set in System Settings, for these devices only.")
             }
         }
         .formStyle(.grouped)
         .navigationTitle("Mouse & Trackpad")
+    }
+}
+
+private struct SpeedSlider: View {
+    let title: String
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let label: String
+    var reset: (() -> Void)?
+
+    var body: some View {
+        HStack {
+            Text(title)
+            Slider(value: $value, in: range) {
+                Text(title)
+            } minimumValueLabel: {
+                Image(systemName: "tortoise")
+            } maximumValueLabel: {
+                Image(systemName: "hare")
+            }
+            .labelsHidden()
+            Text(label)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+                .frame(width: 48, alignment: .trailing)
+            if let reset {
+                Button(action: reset) { Image(systemName: "arrow.counterclockwise") }
+                    .buttonStyle(.borderless)
+                    .help("Back to normal speed")
+            }
+        }
+    }
+}
+
+private extension UserDefaults {
+    /// The value the user saved, ignoring registered defaults.
+    func persistentValue(_ key: String) -> Any? {
+        Bundle.main.bundleIdentifier.flatMap { persistentDomain(forName: $0) }?[key]
     }
 }

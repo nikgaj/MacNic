@@ -31,6 +31,7 @@ struct MacNicApp: App {
             .environmentObject(model.hiddenIcons)
             .environmentObject(model.nowPlaying)
             .environmentObject(model.workspaces)
+            .environmentObject(model.quickTools)
         }
     }
 }

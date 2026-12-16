@@ -59,19 +59,23 @@ enum SettingsReset {
         case .systemMonitor:
             MenuBarConfigStore.shared.reset()
         case .screenshots:
-            [ScreenshotPrefs.openEditor, ScreenshotPrefs.saveToDisk, ScreenshotPrefs.saveFolder, ScreenshotPrefs.playSound]
+            [ScreenshotPrefs.openEditor, ScreenshotPrefs.saveToDisk, ScreenshotPrefs.saveFolder, ScreenshotPrefs.playSound,
+             ScreenshotPrefs.colorFormat]
                 .forEach(defaults.removeObject(forKey:))
-            [ShortcutAction.captureArea, .captureWindow, .captureFullScreen].forEach(shortcuts.resetToDefault)
+            [ShortcutAction.captureArea, .captureWindow, .captureFullScreen, .captureText, .pickColor].forEach(shortcuts.resetToDefault)
         case .clipboard:
-            [ClipboardPrefs.maxItems, ClipboardPrefs.autoPaste, ClipboardPrefs.showToast].forEach(defaults.removeObject(forKey:))
+            [ClipboardPrefs.maxItems, ClipboardPrefs.autoPaste, ClipboardPrefs.showToast, ClipboardPrefs.showInMenuBar]
+                .forEach(defaults.removeObject(forKey:))
             shortcuts.resetToDefault(.clipboardPanel)
         case .mouse:
             // The mouse service notices the change and restores macOS's own pointer settings.
             [MousePrefs.reverseVertical, MousePrefs.reverseHorizontal, MousePrefs.reverseTrackpad,
-             MousePrefs.linearScroll, MousePrefs.scrollLines, MousePrefs.disableAcceleration, MousePrefs.pointerSpeed]
+             MousePrefs.linearScroll, MousePrefs.scrollLines, MousePrefs.disableAcceleration, MousePrefs.pointerSpeed,
+             MousePrefs.customTrackpadSpeed, MousePrefs.trackpadSpeed, MousePrefs.trackpadScrollSpeed]
                 .forEach(defaults.removeObject(forKey:))
         case .displays:
             AppModel.shared.displays.resetToDefaults()
+            shortcuts.resetToDefault(.toggleDarkMode)
         case .hiddenIcons:
             AppModel.shared.hiddenIcons.resetToDefaults()
             shortcuts.resetToDefault(.toggleHiddenIcons)
@@ -79,6 +83,8 @@ enum SettingsReset {
             AppModel.shared.nowPlaying.resetToDefaults()
         case .workspaces:
             AppModel.shared.workspaces.resetToDefaults()
+        case .quickTools:
+            AppModel.shared.quickTools.resetToDefaults()
         }
     }
 
@@ -96,13 +102,14 @@ extension Feature {
     var resetDescription: String {
         switch self {
         case .systemMonitor: return "the menu bar layout, styles, labels and update interval"
-        case .screenshots: return "shortcuts (back to ⇧⌘2 and ⇧⌘1), and the editor, save and sound options"
-        case .clipboard: return "the shortcut, history size, auto-paste and copy message. Your clipboard history is kept"
+        case .screenshots: return "shortcuts (back to ⇧⌘2 and ⇧⌘1), and the editor, save, sound and color options"
+        case .clipboard: return "the shortcut, history size, auto-paste, copy message and menu bar icon. Your clipboard history is kept"
         case .mouse: return "scrolling and pointer settings, back to normal macOS behavior"
-        case .displays: return "each display to its default resolution, and removes software dimming"
+        case .displays: return "each display to its default resolution, removes software dimming, and clears the dark mode shortcut"
         case .hiddenIcons: return "the shortcut, timing and divider position, and shows all icons"
         case .nowPlaying: return "which screens show the player, and the animation"
         case .workspaces: return "the workspace shortcuts. Your workspaces are kept"
+        case .quickTools: return "the shortcuts and keep awake options, and turns every switch off"
         }
     }
 }

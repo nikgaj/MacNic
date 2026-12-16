@@ -65,7 +65,9 @@ enum MenuBarColors {
     static let good = Color(nsColor: .systemGreen)
     static let warning = Color(nsColor: .systemOrange)
     static let critical = Color(nsColor: .systemRed)
-    static let network = Color(nsColor: .systemBlue)
+    /// Not green, orange or red, because those show a level.
+    static let download = Color(nsColor: .systemBlue)
+    static let upload = Color(nsColor: .systemPink)
 }
 
 /// Colors used when drawing. Monochrome output is rendered as a template image,
@@ -203,23 +205,23 @@ struct MenuBarItemView: View {
         let rate: (Double) -> String = config.networkBits ? StatFormat.compactBitRate : StatFormat.compactRate
         let up = "↑" + rate(s.networkOut)
         let down = "↓" + rate(s.networkIn)
-        let tint = palette.colored ? MenuBarColors.network : palette.base
+        let upTint = palette.colored ? MenuBarColors.upload : palette.base
+        let downTint = palette.colored ? MenuBarColors.download : palette.base
         let small = Font.system(size: max(8, config.fontSize.valueSize(stacked: true) - 1),
                                 weight: config.fontWeight.weight, design: design).monospacedDigit()
         return Group {
             switch config.networkStyle {
             case .both:
                 VStack(alignment: .trailing, spacing: -1) {
-                    Text(up).font(small)
-                    Text(down).font(small)
+                    Text(up).font(small).foregroundStyle(upTint)
+                    Text(down).font(small).foregroundStyle(downTint)
                 }
-                .foregroundStyle(tint)
                 .fixedWidth("↑999K", font: small)
             case .download, .upload:
                 labeled {
                     Text(config.networkStyle == .download ? down : up)
                         .font(valueFont)
-                        .foregroundStyle(tint)
+                        .foregroundStyle(config.networkStyle == .download ? downTint : upTint)
                         .fixedWidth("↑999K", font: valueFont)
                 }
             }

@@ -27,6 +27,7 @@ struct ModuleDetailHeader: View {
             Label(module.title, systemImage: module.systemImage).font(.headline)
             Spacer()
             Text(headline).font(.title3.monospacedDigit()).fontWeight(.semibold)
+                .foregroundStyle(module == .network ? MenuBarColors.download : .primary)
         }
     }
 
@@ -90,8 +91,8 @@ struct ModuleDetailContent: View {
             DetailRow("Utilization", s.gpuUsage.map(StatFormat.percent) ?? "Unavailable")
 
         case .network:
-            DetailRow("Download", StatFormat.rate(s.networkIn))
-            DetailRow("Upload", StatFormat.rate(s.networkOut))
+            DetailRow("Download", StatFormat.rate(s.networkIn), color: MenuBarColors.download)
+            DetailRow("Upload", StatFormat.rate(s.networkOut), color: MenuBarColors.upload)
 
         case .disk:
             ProgressView(value: s.diskUsage)
@@ -136,8 +137,10 @@ private extension MenuBarModule {
 struct DetailRow: View {
     let label: String
     let value: String
+    let color: Color
 
-    init(_ label: String, _ value: String) {
+    init(_ label: String, _ value: String, color: Color = .primary) {
+        self.color = color
         self.label = label
         self.value = value
     }
@@ -146,7 +149,7 @@ struct DetailRow: View {
         HStack {
             Text(label).foregroundStyle(.secondary)
             Spacer()
-            Text(value).monospacedDigit()
+            Text(value).monospacedDigit().foregroundStyle(color)
         }
         .font(.callout)
     }
