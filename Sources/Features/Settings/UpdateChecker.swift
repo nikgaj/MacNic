@@ -14,8 +14,8 @@ final class UpdateChecker: ObservableObject {
     private static let lastCheckKey = "updates.lastCheck"
     private static let latestKey = "updates.latestVersion"
 
-    private static let api = URL(string: "https://api.github.com/repos/nikgaj/MacPilot/releases/latest")!
-    private static let downloadPage = URL(string: "https://github.com/nikgaj/MacPilot/releases/latest")!
+    private static let api = URL(string: "https://api.github.com/repos/nikgaj/MacNic/releases/latest")!
+    private static let downloadPage = URL(string: "https://github.com/nikgaj/MacNic/releases/latest")!
     private static let day: TimeInterval = 24 * 60 * 60
 
     /// The newer version, if there is one.
@@ -56,7 +56,7 @@ final class UpdateChecker: ObservableObject {
         status = .checking
         var request = URLRequest(url: Self.api, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        request.setValue("MacPilot", forHTTPHeaderField: "User-Agent")
+        request.setValue("MacNic", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: request) { [weak self] data, response, _ in
             let ok = (response as? HTTPURLResponse)?.statusCode == 200
             let version = ok ? data.flatMap(Self.version(fromResponse:)) : nil
@@ -111,12 +111,12 @@ struct UpdateSection: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     if let version = updates.available {
-                        Text("MacPilot \(version) is available").fontWeight(.medium)
-                        Text("You have \(updates.currentVersion). Download it, quit MacPilot, then replace the app in Applications.")
+                        Text("MacNic \(version) is available").fontWeight(.medium)
+                        Text("You have \(updates.currentVersion). Download it, quit MacNic, then replace the app in Applications.")
                             .font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        Text("MacPilot \(updates.currentVersion)")
+                        Text("MacNic \(updates.currentVersion)")
                         Text(message).font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -132,7 +132,7 @@ struct UpdateSection: View {
         } header: {
             Text("Updates")
         } footer: {
-            Text("Asks GitHub for the newest version number. MacPilot sends no personal data, though GitHub sees your IP address like any website. Nothing is installed automatically.")
+            Text("Asks GitHub for the newest version number. MacNic sends no personal data, though GitHub sees your IP address like any website. Nothing is installed automatically.")
         }
     }
 
@@ -153,7 +153,7 @@ struct UpdateNotice: View {
     var body: some View {
         if let version = updates.available {
             Button(action: updates.openDownloadPage) {
-                Label("MacPilot \(version) is available", systemImage: "arrow.down.circle.fill")
+                Label("MacNic \(version) is available", systemImage: "arrow.down.circle.fill")
                     .font(.callout)
                     .foregroundStyle(Color.accentColor)
                     .frame(maxWidth: .infinity, alignment: .leading)

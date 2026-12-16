@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import UserNotifications
 
-/// Tracks macOS's charge limit, and a temporary "charge to 100%" so MacPilot can remind
+/// Tracks macOS's charge limit, and a temporary "charge to 100%" so MacNic can remind
 /// the user to put the limit back. (macOS only lets System Settings change the limit itself.)
 final class ChargeLimitMonitor: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
     static let shared = ChargeLimitMonitor()
@@ -108,7 +108,7 @@ struct FullChargeControl: View {
                 }
                 Text(monitor.limit == nil
                      ? "You'll get a reminder to set the limit back to \(target)% when the battery is full or you unplug."
-                     : "Set Charge Limit to 100% in Battery Settings. MacPilot will remind you to set it back to \(target)% later.")
+                     : "Set Charge Limit to 100% in Battery Settings. MacNic will remind you to set it back to \(target)% later.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
@@ -122,7 +122,7 @@ struct FullChargeControl: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Need a full charge soon?")
-                    Text("Lift the \(limit)% limit for one charge. MacPilot reminds you to put it back.")
+                    Text("Lift the \(limit)% limit for one charge. MacNic reminds you to put it back.")
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

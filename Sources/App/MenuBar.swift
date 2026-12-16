@@ -59,10 +59,10 @@ struct MenuBarPanel: View {
                 Divider()
             }
 
-            Button("Open MacPilot…") {
+            Button("Open MacNic…") {
                 AppWindows.showMain()
             }
-            Button("Quit MacPilot") { NSApp.terminate(nil) }
+            Button("Quit MacNic") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }
         .buttonStyle(.plain)

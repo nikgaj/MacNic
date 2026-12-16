@@ -83,9 +83,9 @@ final class DisplayService: ObservableObject {
     private var ddcMax: [CGDirectDisplayID: UInt16] = [:]
     private var pendingDDC: [CGDirectDisplayID: Double] = [:]
     private var ddcWriting: Set<CGDirectDisplayID> = []
-    /// Displays whose DDC read failed; they use software dimming until MacPilot restarts.
+    /// Displays whose DDC read failed; they use software dimming until MacNic restarts.
     private var ddcFailed: Set<CGDirectDisplayID> = []
-    private let ddcQueue = DispatchQueue(label: "MacPilot.ddc")
+    private let ddcQueue = DispatchQueue(label: "MacNic.ddc")
     private var running = false
     private var refreshScheduled = false
 

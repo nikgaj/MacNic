@@ -89,7 +89,7 @@ private struct ExpandedPlayer: View {
                 PlayingBars(active: track.isPlaying, animated: true, color: NSColor(service.tint)).frame(width: 20, height: 16)
             }
             if service.permissionDenied {
-                Button("Allow MacPilot to control \(track.player.name)…", action: NowPlayingService.openAutomationSettings)
+                Button("Allow MacNic to control \(track.player.name)…", action: NowPlayingService.openAutomationSettings)
                     .controlSize(.small)
                     .frame(maxHeight: .infinity)
             } else {

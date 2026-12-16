@@ -20,7 +20,7 @@ enum MenuBarPosition {
         UserDefaults.standard.set(value, forKey: prefix + name)
     }
 
-    /// Forgets all of MacPilot's positions except those of the hidden icons feature.
+    /// Forgets all of MacNic's positions except those of the hidden icons feature.
     static func clearStats() {
         let defaults = UserDefaults.standard
         for key in defaults.dictionaryRepresentation().keys
@@ -31,7 +31,7 @@ enum MenuBarPosition {
 }
 
 /// Hides menu bar icons behind an arrow. Icons left of the divider are hidden by making the divider
-/// so wide that they slide off the screen. When MacPilot quits, every icon comes back by itself.
+/// so wide that they slide off the screen. When MacNic quits, every icon comes back by itself.
 final class HiddenIconsService: NSObject, ObservableObject {
     @Published private(set) var isHidden = false
 
@@ -107,7 +107,7 @@ final class HiddenIconsService: NSObject, ObservableObject {
     // MARK: Items
 
     private func createItems() {
-        // MacPilot's stats use 0, so the arrow sits just left of them.
+        // MacNic's stats use 0, so the arrow sits just left of them.
         MenuBarPosition.set(1, for: Self.arrowName)
         let arrow = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         arrow.autosaveName = Self.arrowName

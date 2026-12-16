@@ -8,7 +8,7 @@ enum NowPlayingPrefs {
     static let alwaysAnimate = "nowPlaying.alwaysAnimate"
 }
 
-/// Music apps MacPilot can follow. (macOS doesn't let apps read what other players are playing.)
+/// Music apps MacNic can follow. (macOS doesn't let apps read what other players are playing.)
 enum MusicPlayer: String, CaseIterable {
     case spotify = "com.spotify.client"
     case music = "com.apple.Music"
@@ -50,14 +50,14 @@ final class NowPlayingService: ObservableObject {
     @Published private(set) var track: NowPlayingTrack?
     @Published private(set) var artwork: NSImage?
     @Published private(set) var tint: Color = .white
-    /// The user declined to let MacPilot control a player.
+    /// The user declined to let MacNic control a player.
     @Published private(set) var permissionDenied = false
 
     private var running = false
     private var artworkKey: String?
     private var pausedTimer: Timer?
     private var workspaceObserver: NSObjectProtocol?
-    private let scriptQueue = DispatchQueue(label: "MacPilot.nowPlaying", qos: .userInitiated)
+    private let scriptQueue = DispatchQueue(label: "MacNic.nowPlaying", qos: .userInitiated)
     private lazy var panel = NotchPanelController(service: self)
 
     /// A paused song disappears after this long.
@@ -301,7 +301,7 @@ final class NowPlayingService: ObservableObject {
             let text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .newlines)
             DispatchQueue.main.async {
                 guard let self else { return }
-                // -1743: the user hasn't allowed MacPilot to control this app.
+                // -1743: the user hasn't allowed MacNic to control this app.
                 let denied = message.contains("-1743")
                 if (ok || denied), self.permissionDenied != denied { self.permissionDenied = denied }
                 completion(ok ? text : nil)

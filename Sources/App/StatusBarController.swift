@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Combine
 
-/// Owns MacPilot's menu bar items: one per stat (or one combined item), plus the app icon.
+/// Owns MacNic's menu bar items: one per stat (or one combined item), plus the app icon.
 @MainActor
 final class StatusBarController: NSObject, NSPopoverDelegate {
     private let model: AppModel
@@ -82,7 +82,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
         // New status items appear to the left of existing ones, so create from right to left.
         for key in keys.reversed() {
-            // Keep MacPilot's own items on the visible side of the hidden icons divider.
+            // Keep MacNic's own items on the visible side of the hidden icons divider.
             let name = "MacPilot.stat.\(key)"
             if hidingIcons { MenuBarPosition.set(0, for: name) }
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -108,7 +108,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
             let image: NSImage?
             switch key {
             case Self.appKey:
-                image = NSImage(systemSymbolName: "gauge.with.dots.needle.33percent", accessibilityDescription: "MacPilot")
+                image = NSImage(systemSymbolName: "gauge.with.dots.needle.33percent", accessibilityDescription: "MacNic")
                 image?.isTemplate = true
             case Self.combinedKey:
                 image = MenuBarStatsView.renderImage(config: config, data: data)
@@ -161,7 +161,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         self.popover = popover
         popoverKey = key
 
-        // Close when clicking anywhere else, without activating MacPilot (which would raise its window).
+        // Close when clicking anywhere else, without activating MacNic (which would raise its window).
         outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             self?.closePopover()
         }

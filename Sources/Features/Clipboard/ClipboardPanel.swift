@@ -8,7 +8,7 @@ final class ClipboardPanelModel: ObservableObject {
     @Published var selectedIndex = 0
 }
 
-/// A panel that floats over the current app without activating MacPilot,
+/// A panel that floats over the current app without activating MacNic,
 /// so pasting goes straight back to the app the user was in.
 private final class KeyablePanel: NSPanel {
     override var canBecomeKey: Bool { true }

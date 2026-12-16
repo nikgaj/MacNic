@@ -1,4 +1,4 @@
-# MacPilot
+# MacNic
 
 An all-in-one macOS menu bar utility. Every feature can be turned on or off separately (Overview page, or the switch in each page's toolbar). A feature that's off doesn't run at all.
 
@@ -13,7 +13,7 @@ An all-in-one macOS menu bar utility. Every feature can be turned on or off sepa
 | Now Playing (off by default) | Shows the current song from Spotify or Apple Music around the notch, with playback controls on hover | NotchNook |
 | Workspaces (off by default) | Opens a set of apps and puts their windows in place, with a saved layout for each monitor setup | Moom, Stay |
 
-MacPilot lives in the menu bar. Its Dock icon appears only while one of its windows is open. When macOS starts it at login, it goes straight to the menu bar without opening a window.
+MacNic lives in the menu bar. Its Dock icon appears only while one of its windows is open. When macOS starts it at login, it goes straight to the menu bar without opening a window.
 
 ## Resource usage
 
@@ -48,10 +48,10 @@ For comparison, Stats typically uses 50 MB or more.
 
 ```sh
 # Start without the window (menu bar only)
-pkill -x MacPilot; open ~/Applications/MacPilot.app --args --background
+pkill -x MacNic; open ~/Applications/MacNic.app --args --background
 
 # After ~30 s of warm-up
-PID=$(pgrep -x MacPilot)
+PID=$(pgrep -x MacNic)
 top -l 2 -s 10 -pid $PID -stats cpu,mem,power | tail -1
 footprint $PID | grep phys_footprint
 ```
@@ -64,7 +64,7 @@ Requirements: Xcode, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew in
 ./scripts/install.sh
 ```
 
-This regenerates the Xcode project from `project.yml`, builds it, installs it to `~/Applications/MacPilot.app` and relaunches the app. After adding or removing source files, run `xcodegen generate` (the script does this for you).
+This regenerates the Xcode project from `project.yml`, builds it, installs it to `~/Applications/MacNic.app` and relaunches the app. After adding or removing source files, run `xcodegen generate` (the script does this for you).
 
 Signing uses the Apple Development certificate (team `D3B7G7RUCJ`, set in `project.yml`). A stable signature means macOS keeps the permissions below across rebuilds.
 
@@ -75,7 +75,7 @@ Signing uses the Apple Development certificate (team `D3B7G7RUCJ`, set in `proje
 | Screen & System Audio Recording | Screenshots |
 | Accessibility | Mouse scroll settings, pasting from clipboard history, placing windows in Workspaces |
 
-If a permission looks granted but MacPilot says it isn't (usually after a signing change), reset it and grant it again:
+If a permission looks granted but MacNic says it isn't (usually after a signing change), reset it and grant it again:
 
 ```sh
 tccutil reset Accessibility com.macpilot.app
@@ -100,9 +100,9 @@ Settings → Uninstall → **Uninstall…**. A confirmation dialog lists what wi
 
 1. Turns off every feature (puts mouse acceleration and display dimming back)
 2. Removes the login item
-3. Resets MacPilot's Screen Recording and Accessibility permissions
-4. Deletes its settings and clipboard history (`~/Library/Preferences/com.macpilot.app.plist`, `~/Library/Application Support/MacPilot`, caches). Tick **Keep my settings and clipboard history** to skip this step
-5. Moves `MacPilot.app` to the Trash, confirms that it's done, and quits
+3. Resets MacNic's Screen Recording and Accessibility permissions
+4. Deletes its settings and clipboard history (`~/Library/Preferences/com.macpilot.app.plist`, `~/Library/Application Support/MacNic`, caches). Tick **Keep my settings and clipboard history** to skip this step
+5. Moves `MacNic.app` to the Trash, confirms that it's done, and quits
 
 ## Default shortcuts
 
@@ -115,7 +115,7 @@ All of these can be changed (Screenshots page, Clipboard page).
 | Capture window | none |
 | Clipboard history | ⌥⌘V |
 
-macOS's own screenshot shortcuts (⇧⌘3, ⇧⌘4, ⇧⌘5) must be turned off in System Settings → Keyboard → Keyboard Shortcuts → Screenshots before MacPilot can use them.
+macOS's own screenshot shortcuts (⇧⌘3, ⇧⌘4, ⇧⌘5) must be turned off in System Settings → Keyboard → Keyboard Shortcuts → Screenshots before MacNic can use them.
 
 ## Project layout
 
@@ -133,12 +133,12 @@ scripts/
 
 The Battery page shows charge, status, time left, charger wattage, power draw, health (maximum capacity, cycle count, temperature) and a Low Power Mode switch. Changing Low Power Mode asks for an administrator password each time.
 
-**Charge limit:** on macOS 26 the charge limit is a built-in macOS setting (System Settings → Battery → Charging), stored by Apple's `PowerUIAgent` as a `manualChargeLimit` policy in `/Library/Preferences/com.apple.powerd.charging.plist`. MacPilot reads it and shows it ("Holding at 80%"), and its button opens System Settings to change it. Apple doesn't let other apps change this setting.
+**Charge limit:** on macOS 26 the charge limit is a built-in macOS setting (System Settings → Battery → Charging), stored by Apple's `PowerUIAgent` as a `manualChargeLimit` policy in `/Library/Preferences/com.apple.powerd.charging.plist`. MacNic reads it and shows it ("Holding at 80%"), and its button opens System Settings to change it. Apple doesn't let other apps change this setting.
 
-MacPilot intentionally has **no root helper** for charging. The controller keys that third-party tools such as AlDente write (`CHTE`, `CH0B`, `CH0C`) don't exist on this Mac's firmware (tested 2026-12-13, M1 Pro, macOS 26.7.3), and the built-in macOS limit handles sleep and updates correctly.
+MacNic intentionally has **no root helper** for charging. The controller keys that third-party tools such as AlDente write (`CHTE`, `CH0B`, `CH0C`) don't exist on this Mac's firmware (tested 2026-12-13, M1 Pro, macOS 26.7.3), and the built-in macOS limit handles sleep and updates correctly.
 
 ## Known limitations
 
-- External monitor brightness over DDC didn't respond on the tested Dell U2518D, so MacPilot fell back to software dimming. Check that DDC/CI is on in the monitor's own menu. A dock or hub between the Mac and the monitor can also block DDC.
+- External monitor brightness over DDC didn't respond on the tested Dell U2518D, so MacNic fell back to software dimming. Check that DDC/CI is on in the monitor's own menu. A dock or hub between the Mac and the monitor can also block DDC.
 - HiDPI modes for non-Retina displays, smooth scrolling and a custom capture overlay aren't built yet.
 - Per-process network usage isn't shown yet.

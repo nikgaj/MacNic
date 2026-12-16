@@ -1,7 +1,7 @@
 import AppKit
 import ServiceManagement
 
-/// Removes MacPilot from this Mac: login item, permissions, data, and the app itself (to the Trash).
+/// Removes MacNic from this Mac: login item, permissions, data, and the app itself (to the Trash).
 enum Uninstaller {
     private static var bundleID: String { Bundle.main.bundleIdentifier ?? "com.macpilot.app" }
 
@@ -25,22 +25,22 @@ enum Uninstaller {
         }
 
         if !keepData {
-            // MacPilot may still write settings while quitting, so data is removed after it has exited.
+            // MacNic may still write settings while quitting, so data is removed after it has exited.
             removeDataAfterExit()
         }
 
         let done = NSAlert()
         if let trashError {
             done.alertStyle = .warning
-            done.messageText = "MacPilot was almost uninstalled"
+            done.messageText = "MacNic was almost uninstalled"
             done.informativeText = """
             Everything else was removed, but the app couldn't be moved to the Trash:
             \(trashError.localizedDescription)
 
-            Drag MacPilot from \(appURL.deletingLastPathComponent().path) to the Trash yourself.
+            Drag MacNic from \(appURL.deletingLastPathComponent().path) to the Trash yourself.
             """
         } else {
-            done.messageText = "MacPilot has been uninstalled"
+            done.messageText = "MacNic has been uninstalled"
             done.informativeText = keepData
                 ? "The app is in the Trash. Your settings and clipboard history were kept, in case you reinstall."
                 : "The app is in the Trash, and its settings and clipboard history have been removed."
@@ -55,16 +55,16 @@ enum Uninstaller {
     private static func confirm() -> Bool? {
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = "Uninstall MacPilot?"
+        alert.messageText = "Uninstall MacNic?"
         alert.informativeText = """
         This will:
-        • Turn off all MacPilot features and restore your mouse and display settings
-        • Stop MacPilot from opening at login
+        • Turn off all MacNic features and restore your mouse and display settings
+        • Stop MacNic from opening at login
         • Remove its Screen Recording and Accessibility permissions
         • Delete its settings and clipboard history (unless you keep them below)
-        • Move MacPilot to the Trash and quit
+        • Move MacNic to the Trash and quit
 
-        You can't undo this from inside MacPilot.
+        You can't undo this from inside MacNic.
         """
         let uninstall = alert.addButton(withTitle: "Uninstall")
         uninstall.hasDestructiveAction = true
@@ -90,11 +90,11 @@ enum Uninstaller {
         }
     }
 
-    /// Starts a small background script that waits for MacPilot to exit, then deletes its data.
+    /// Starts a small background script that waits for MacNic to exit, then deletes its data.
     private static func removeDataAfterExit() {
         let home = NSHomeDirectory()
         let paths = [
-            "\(home)/Library/Application Support/MacPilot",
+            "\(home)/Library/Application Support/MacNic",
             "\(home)/Library/Caches/\(bundleID)",
             "\(home)/Library/Saved Application State/\(bundleID).savedState",
             "\(home)/Library/HTTPStorages/\(bundleID)",

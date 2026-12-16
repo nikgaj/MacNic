@@ -59,7 +59,7 @@ final class SystemMonitor: ObservableObject {
     private var lastNetwork: (inBytes: UInt64, outBytes: UInt64, time: Date)?
     private var tick = 0
     private var interval: TimeInterval = 2
-    private let diskQueue = DispatchQueue(label: "MacPilot.disk", qos: .utility)
+    private let diskQueue = DispatchQueue(label: "MacNic.disk", qos: .utility)
 
     func start() {
         guard timer == nil else { return }

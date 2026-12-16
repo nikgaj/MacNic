@@ -19,7 +19,7 @@ struct MouseTrackpadView: View {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         VStack(alignment: .leading) {
                             Text("Accessibility permission needed").fontWeight(.semibold)
-                            Text("Scroll settings work only after you allow MacPilot under Privacy & Security → Accessibility.")
+                            Text("Scroll settings work only after you allow MacNic under Privacy & Security → Accessibility.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()

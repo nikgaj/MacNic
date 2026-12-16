@@ -216,9 +216,9 @@ private struct ProcessList: View {
 struct DetailFooter: View {
     var body: some View {
         HStack {
-            Button("Open MacPilot") { AppWindows.showMain() }
+            Button("Open MacNic") { AppWindows.showMain() }
             Spacer()
-            Button("Quit MacPilot") { NSApp.terminate(nil) }
+            Button("Quit MacNic") { NSApp.terminate(nil) }
         }
         .buttonStyle(.borderless)
         .font(.callout)

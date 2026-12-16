@@ -1,7 +1,7 @@
 import SwiftUI
 import Combine
 
-/// Every toggleable module in MacPilot.
+/// Every toggleable module in MacNic.
 enum Feature: String, CaseIterable, Identifiable {
     case systemMonitor
     case screenshots

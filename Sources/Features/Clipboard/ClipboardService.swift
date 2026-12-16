@@ -58,12 +58,31 @@ final class ClipboardService: ObservableObject {
         return cache
     }()
     /// Converts, hashes and stores new items. Serial, so items keep the order they were copied in.
-    private let processingQueue = DispatchQueue(label: "MacPilot.clipboard", qos: .userInitiated)
+    private let processingQueue = DispatchQueue(label: "MacNic.clipboard", qos: .userInitiated)
 
     private let storeDir: URL = {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("MacPilot/Clipboard", isDirectory: true)
+        let folder = base.appendingPathComponent("MacNic/Clipboard", isDirectory: true)
+        moveOldHistory(from: base.appendingPathComponent("MacPilot", isDirectory: true), to: folder)
+        return folder
     }()
+
+    /// The app was called MacPilot before. Takes over only our own subfolder,
+    /// because another company's app uses the same name.
+    private static func moveOldHistory(from oldFolder: URL, to folder: URL) {
+        let files = FileManager.default
+        let old = oldFolder.appendingPathComponent("Clipboard", isDirectory: true)
+        guard files.fileExists(atPath: old.appendingPathComponent("history.json").path),
+              !files.fileExists(atPath: folder.path) else { return }
+        do {
+            try files.createDirectory(at: folder.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try files.moveItem(at: old, to: folder)
+            // Only succeeds when nothing else is in it.
+            rmdir(oldFolder.path)
+        } catch {
+            NSLog("Couldn't move the clipboard history: \(error.localizedDescription)")
+        }
+    }
 
     private var historyFile: URL { storeDir.appendingPathComponent("history.json") }
 

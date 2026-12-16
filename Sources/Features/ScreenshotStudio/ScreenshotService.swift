@@ -64,7 +64,7 @@ final class ScreenshotService: ObservableObject {
         isCapturing = true
 
         let tmp = FileManager.default.temporaryDirectory
-            .appendingPathComponent("MacPilot-\(UUID().uuidString).png")
+            .appendingPathComponent("MacNic-\(UUID().uuidString).png")
         var args: [String] = []
         if !defaults.bool(forKey: ScreenshotPrefs.playSound) { args.append("-x") }
         switch mode {
@@ -125,7 +125,7 @@ final class ScreenshotService: ObservableObject {
         }
     }
 
-    private static let encodingQueue = DispatchQueue(label: "MacPilot.screenshots", qos: .userInitiated)
+    private static let encodingQueue = DispatchQueue(label: "MacNic.screenshots", qos: .userInitiated)
 
     /// Encodes in the background, then copies. `completion` runs on the main thread once the image is on the clipboard.
     static func copyToClipboard(_ image: CGImage, scale: CGFloat, completion: (() -> Void)? = nil) {

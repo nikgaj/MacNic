@@ -29,7 +29,7 @@ final class WorkspaceLauncher {
         }
     }
 
-    private let queue = DispatchQueue(label: "MacPilot.workspaces", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "MacNic.workspaces", qos: .userInitiated)
     private let jobs: [Job]
     private let startedIn: pid_t?
     private let hidesOthers: Bool

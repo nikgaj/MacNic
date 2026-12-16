@@ -8,7 +8,7 @@ enum LowPowerMode {
     /// Asks macOS for an administrator password, then sets Low Power Mode.
     /// Calls back on the main thread with the resulting state.
     static func set(_ on: Bool, completion: @escaping (Bool) -> Void) {
-        let script = "do shell script \"/usr/bin/pmset -a lowpowermode \(on ? 1 : 0)\" with prompt \"MacPilot wants to turn Low Power Mode \(on ? "on" : "off").\" with administrator privileges"
+        let script = "do shell script \"/usr/bin/pmset -a lowpowermode \(on ? 1 : 0)\" with prompt \"MacNic wants to turn Low Power Mode \(on ? "on" : "off").\" with administrator privileges"
         DispatchQueue.global(qos: .userInitiated).async {
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")

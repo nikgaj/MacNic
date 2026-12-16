@@ -13,7 +13,7 @@ struct NowPlayingView: View {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         VStack(alignment: .leading) {
                             Text("Automation permission needed").fontWeight(.semibold)
-                            Text("Artwork and the play buttons work only after you allow MacPilot under Privacy & Security → Automation.")
+                            Text("Artwork and the play buttons work only after you allow MacNic under Privacy & Security → Automation.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()

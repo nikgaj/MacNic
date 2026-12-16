@@ -1,4 +1,4 @@
-name: MacPilot
+name: MacNic
 
 options:
   deploymentTarget:
@@ -6,10 +6,11 @@ options:
 
 settings:
   base:
+    # The app was called MacPilot before. Keeping its ID keeps everyone's settings and permissions.
     PRODUCT_BUNDLE_IDENTIFIER: com.macpilot.app
-    PRODUCT_NAME: MacPilot
-    MARKETING_VERSION: "1.2.0"
-    CURRENT_PROJECT_VERSION: "5"
+    PRODUCT_NAME: MacNic
+    MARKETING_VERSION: "1.2.1"
+    CURRENT_PROJECT_VERSION: "6"
     SWIFT_VERSION: "5.0"
     MACOSX_DEPLOYMENT_TARGET: "13.0"
     GENERATE_INFOPLIST_FILE: YES
@@ -19,7 +20,7 @@ settings:
     ENABLE_HARDENED_RUNTIME: NO
 
 targets:
-  MacPilot:
+  MacNic:
     type: application
     platform: macOS
     sources:
@@ -30,4 +31,4 @@ targets:
     settings:
       base:
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
-        INFOPLIST_KEY_NSAppleEventsUsageDescription: "MacPilot shows the current song and artwork, and controls playback."
+        INFOPLIST_KEY_NSAppleEventsUsageDescription: "MacNic shows the current song and artwork, and controls playback."

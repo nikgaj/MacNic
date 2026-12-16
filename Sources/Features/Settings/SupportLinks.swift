@@ -31,7 +31,7 @@ enum SupportLinks {
     ]
 }
 
-/// The "Support MacPilot" row for Settings: a coffee button that offers the payment options.
+/// The "Support MacNic" row for Settings: a coffee button that offers the payment options.
 struct SupportSection: View {
     @State private var showingOptions = false
 
@@ -39,8 +39,8 @@ struct SupportSection: View {
         Section {
             HStack(alignment: .center, spacing: Spacing.medium) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Enjoying MacPilot?")
-                    Text("MacPilot is free. If it's useful to you, you can buy me a coffee. Thank you! ☕")
+                    Text("Enjoying MacNic?")
+                    Text("MacNic is free. If it's useful to you, you can buy me a coffee. Thank you! ☕")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -62,7 +62,7 @@ struct SupportSection: View {
                 }
             }
         } header: {
-            Text("Support MacPilot")
+            Text("Support MacNic")
         }
     }
 }
@@ -104,7 +104,7 @@ struct SupportOptionsView: View {
                 .opacity(url == nil ? 0.5 : 1)
                 .help(url == nil ? "This link hasn't been added yet" : "Opens in your browser")
             }
-            Text("Opens in your browser. MacPilot never sees payment details.")
+            Text("Opens in your browser. MacNic never sees payment details.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }
@@ -113,7 +113,7 @@ struct SupportOptionsView: View {
     }
 }
 
-/// A quiet "Support MacPilot" link pinned to the bottom of the sidebar.
+/// A quiet "Support MacNic" link pinned to the bottom of the sidebar.
 struct SidebarSupportLink: View {
     /// Warm, muted yellow that reads in both light and dark mode.
     private static let coffee = Color(red: 0.93, green: 0.70, blue: 0.10)
@@ -128,7 +128,7 @@ struct SidebarSupportLink: View {
             HStack(spacing: 7) {
                 Image(systemName: "cup.and.saucer.fill")
                     .foregroundStyle(Self.coffee)
-                Text("Support MacPilot")
+                Text("Support MacNic")
                     .fontWeight(.medium)
                 Spacer()
                 Image(systemName: "heart.fill")

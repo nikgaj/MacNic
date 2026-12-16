@@ -14,7 +14,7 @@ struct WorkspacesView: View {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         VStack(alignment: .leading) {
                             Text("Accessibility permission needed").fontWeight(.semibold)
-                            Text("Without it, MacPilot can open your apps but can't see or place their windows.")
+                            Text("Without it, MacNic can open your apps but can't see or place their windows.")
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()

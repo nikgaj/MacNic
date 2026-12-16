@@ -99,7 +99,7 @@ private struct MenuBarEditor: View {
                 .pickerStyle(.segmented)
                 .frame(width: 300)
                 if config.layout == .separate {
-                    Toggle("Show MacPilot icon", isOn: $config.showAppIcon)
+                    Toggle("Show MacNic icon", isOn: $config.showAppIcon)
                         .help("A small icon for screenshots, clipboard and brightness. Shown anyway when no stats are visible.")
                 }
             }

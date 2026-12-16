@@ -19,7 +19,7 @@ enum SettingsReset {
     static func confirmAndResetAll() {
         let list = Feature.allCases.map { "• \($0.title): \($0.resetDescription)" }.joined(separator: "\n")
         guard confirm(
-            title: "Reset all MacPilot settings?",
+            title: "Reset all MacNic settings?",
             message: """
             Everything goes back to how it was on first launch:
 

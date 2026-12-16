@@ -10,7 +10,7 @@ struct ShortcutRecorder: View {
     @State private var recording = false
     @State private var monitor: Any?
     @State private var hint: String?
-    /// Bumped when MacPilot becomes active, so conflicts are rechecked after visiting System Settings.
+    /// Bumped when MacNic becomes active, so conflicts are rechecked after visiting System Settings.
     @State private var refresh = 0
 
     var body: some View {
@@ -52,7 +52,7 @@ struct ShortcutRecorder: View {
             } else if let conflict {
                 WarningBox(
                     title: "\(conflict.shortcut.display) won't work yet",
-                    text: "macOS uses it for “\(conflict.name)” and gets it first. Turn that off in System Settings → Keyboard → Keyboard Shortcuts\(SystemShortcuts.screenshotIDs.contains(conflict.id) ? " → Screenshots" : "") so MacPilot can use it."
+                    text: "macOS uses it for “\(conflict.name)” and gets it first. Turn that off in System Settings → Keyboard → Keyboard Shortcuts\(SystemShortcuts.screenshotIDs.contains(conflict.id) ? " → Screenshots" : "") so MacNic can use it."
                 ) {
                     Button("Open Keyboard Shortcuts…") { SystemShortcuts.openKeyboardShortcutsSettings() }
                 }
@@ -90,7 +90,7 @@ struct ShortcutRecorder: View {
         if entries.isEmpty {
             alert.messageText = "Before you record a shortcut"
             alert.informativeText = """
-            macOS's own screenshot shortcuts are turned off, so ⇧⌘3, ⇧⌘4 and ⇧⌘5 are free for MacPilot.
+            macOS's own screenshot shortcuts are turned off, so ⇧⌘3, ⇧⌘4 and ⇧⌘5 are free for MacNic.
 
             Other keys macOS uses (like ⌘Space for Spotlight) still won't register. If a shortcut you press doesn't show up, turn it off in System Settings → Keyboard → Keyboard Shortcuts first.
 
@@ -105,9 +105,9 @@ struct ShortcutRecorder: View {
 
             \(keys)
 
-            macOS gets these keys before any app, so MacPilot can't record or use them while they're on.
+            macOS gets these keys before any app, so MacNic can't record or use them while they're on.
 
-            To use one for MacPilot, first turn it off in System Settings → Keyboard → Keyboard Shortcuts → Screenshots, then come back and record it.
+            To use one for MacNic, first turn it off in System Settings → Keyboard → Keyboard Shortcuts → Screenshots, then come back and record it.
             """
         }
         alert.addButton(withTitle: "OK, Record Shortcut")
@@ -174,7 +174,7 @@ struct SystemScreenshotShortcutsNote: View {
             if !entries.isEmpty {
                 WarningBox(
                     title: "macOS screenshot shortcuts are on: \(Self.list(entries))",
-                    text: "macOS gets these keys first. To use any of them for MacPilot, turn them off in System Settings → Keyboard → Keyboard Shortcuts → Screenshots."
+                    text: "macOS gets these keys first. To use any of them for MacNic, turn them off in System Settings → Keyboard → Keyboard Shortcuts → Screenshots."
                 ) {
                     Button("Open Keyboard Shortcuts…") { SystemShortcuts.openKeyboardShortcutsSettings() }
                 }

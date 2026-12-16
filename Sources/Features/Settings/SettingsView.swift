@@ -9,7 +9,7 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section("General") {
-                Toggle("Launch MacPilot at login", isOn: $launchAtLogin)
+                Toggle("Launch MacNic at login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { on in
                         do {
                             if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
@@ -53,7 +53,7 @@ struct SettingsView: View {
             Section {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Uninstall MacPilot")
+                        Text("Uninstall MacNic")
                         Text("Removes the app, its permissions, login item and data. You'll be asked to confirm.")
                             .font(.caption)
                             .foregroundStyle(.secondary)

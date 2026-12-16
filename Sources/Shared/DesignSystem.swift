@@ -113,8 +113,8 @@ private struct PilotSwitch: View {
 }
 
 extension ToggleStyle where Self == PilotSwitchStyle {
-    /// MacPilot's compact switch with an On/Off caption.
+    /// MacNic's compact switch with an On/Off caption.
     static var pilot: PilotSwitchStyle { PilotSwitchStyle() }
-    /// MacPilot's compact switch without a caption.
+    /// MacNic's compact switch without a caption.
     static var pilotPlain: PilotSwitchStyle { PilotSwitchStyle(showsState: false) }
 }

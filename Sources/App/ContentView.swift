@@ -3,7 +3,7 @@ import SwiftUI
 struct ContentView: View {
     var body: some View {
         VStack {
-            Text("Welcome to MacPilot")
+            Text("Welcome to MacNic")
                 .font(.largeTitle)
                 .foregroundColor(.primary)
             

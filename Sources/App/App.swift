@@ -1,13 +1,13 @@
 import SwiftUI
 
 @main
-struct MacPilotApp: App {
+struct MacNicApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     private let model = AppModel.shared
     @State private var selection: SidebarItem? = .overview
 
     var body: some Scene {
-        Window("MacPilot", id: "main") {
+        Window("MacNic", id: "main") {
             NavigationSplitView {
                 SidebarView(selection: $selection)
             } detail: {

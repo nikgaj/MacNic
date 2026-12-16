@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The panel that opens from the MacPilot icon: clipboard history first, everything else under "More".
+/// The panel that opens from the MacNic icon: clipboard history first, everything else under "More".
 struct AppPanel: View {
     let close: () -> Void
 
@@ -162,7 +162,7 @@ struct AppPanel: View {
                     }
                 }
                 if !features.isEnabled(.screenshots) && !features.isEnabled(.displays) {
-                    Text("Turn on Screenshots or Displays in MacPilot to see them here.")
+                    Text("Turn on Screenshots or Displays in MacNic to see them here.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -194,12 +194,12 @@ struct AppPanel: View {
 
     private var footer: some View {
         HStack {
-            Button("Open MacPilot") {
+            Button("Open MacNic") {
                 close()
                 AppWindows.showMain()
             }
             Spacer()
-            Button("Quit MacPilot") { NSApp.terminate(nil) }
+            Button("Quit MacNic") { NSApp.terminate(nil) }
         }
         .buttonStyle(.borderless)
         .font(.callout)

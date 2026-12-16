@@ -26,7 +26,7 @@ final class ProcessMonitor: ObservableObject {
     private var lastCPUTime: [pid_t: UInt64] = [:]
     private var lastSample: UInt64 = 0
     private var names: [pid_t: (name: String, isApp: Bool)] = [:]
-    private let queue = DispatchQueue(label: "MacPilot.processes", qos: .utility)
+    private let queue = DispatchQueue(label: "MacNic.processes", qos: .utility)
 
     private static let coreCount = max(1, ProcessInfo.processInfo.activeProcessorCount)
 

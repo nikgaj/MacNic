@@ -90,7 +90,7 @@ final class MouseService: ObservableObject {
         defaultsObserver = NotificationCenter.default.addObserver(
             forName: UserDefaults.didChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            // This fires for every MacPilot setting; only react to mouse settings.
+            // This fires for every MacNic setting; only react to mouse settings.
             guard let self else { return }
             let previous = self.settings
             self.reloadSettings()

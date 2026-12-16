@@ -2,14 +2,14 @@ import AppKit
 import SwiftUI
 
 /// Opens the main window and keeps the Dock icon in step with it:
-/// MacPilot shows in the Dock only while one of its windows is open.
+/// MacNic shows in the Dock only while one of its windows is open.
 enum AppWindows {
     /// Set by the main window's SwiftUI scene, so AppKit code can reopen it.
     static var openMain: (() -> Void)?
     private static var observers: [Any] = []
 
     /// Posted to switch the main window to a page.
-    static let navigateNotification = Notification.Name("MacPilot.navigate")
+    static let navigateNotification = Notification.Name("MacNic.navigate")
 
     /// Opens the main window on a specific page.
     static func showMain(page: SidebarItem) {
@@ -107,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// MacPilot keeps running in the menu bar after its window closes.
+    /// MacNic keeps running in the menu bar after its window closes.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
     }

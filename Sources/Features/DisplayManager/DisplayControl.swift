@@ -93,7 +93,7 @@ enum BuiltInBrightness {
     }
 }
 
-/// Dims any display by scaling its gamma curve. Resets when MacPilot quits.
+/// Dims any display by scaling its gamma curve. Resets when MacNic quits.
 enum SoftwareDimming {
     static func set(_ display: CGDirectDisplayID, _ value: Double) {
         let factor = CGGammaValue(max(0.1, min(1, value)))
