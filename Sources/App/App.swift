@@ -30,6 +30,7 @@ struct MacPilotApp: App {
             .environmentObject(model.displays)
             .environmentObject(model.hiddenIcons)
             .environmentObject(model.nowPlaying)
+            .environmentObject(model.workspaces)
         }
     }
 }

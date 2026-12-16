@@ -11,6 +11,7 @@ An all-in-one macOS menu bar utility. Every feature can be turned on or off sepa
 | Displays | Resolution and refresh rate, brightness (built-in screen, DDC for external monitors, software dimming as a fallback) | BetterDisplay |
 | Hidden Icons (off by default) | Hide menu bar icons behind an arrow, with auto-hide, show on hover and an optional shortcut | Bartender |
 | Now Playing (off by default) | Shows the current song from Spotify or Apple Music around the notch, with playback controls on hover | NotchNook |
+| Workspaces (off by default) | Opens a set of apps and puts their windows in place, with a saved layout for each monitor setup | Moom, Stay |
 
 MacPilot lives in the menu bar. Its Dock icon appears only while one of its windows is open. When macOS starts it at login, it goes straight to the menu bar without opening a window.
 
@@ -72,7 +73,7 @@ Signing uses the Apple Development certificate (team `D3B7G7RUCJ`, set in `proje
 | Permission | Needed for |
 |---|---|
 | Screen & System Audio Recording | Screenshots |
-| Accessibility | Mouse scroll settings, pasting from clipboard history |
+| Accessibility | Mouse scroll settings, pasting from clipboard history, placing windows in Workspaces |
 
 If a permission looks granted but MacPilot says it isn't (usually after a signing change), reset it and grant it again:
 

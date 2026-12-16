@@ -17,13 +17,7 @@ struct DisplayManagerView: View {
                         }
                     }
 
-                    if display.refreshOptions.count > 1 {
-                        Picker("Refresh rate", selection: refreshBinding(for: display)) {
-                            ForEach(display.refreshOptions) { mode in
-                                Text(mode.refreshLabel).tag(Optional(mode.id))
-                            }
-                        }
-                    }
+                    RefreshRateRow(display: display)
                 } header: {
                     HStack {
                         Text(display.name)
@@ -55,15 +49,43 @@ struct DisplayManagerView: View {
             }
         )
     }
+}
 
-    private func refreshBinding(for display: DisplayInfo) -> Binding<Int32?> {
+/// Refresh rates at the current resolution. With only one, it's shown as plain text.
+struct RefreshRateRow: View {
+    @EnvironmentObject private var service: DisplayService
+    let display: DisplayInfo
+    var compact = false
+
+    var body: some View {
+        let options = display.refreshOptions
+        if let current = display.currentMode {
+            if options.count > 1 {
+                Picker("Refresh rate", selection: binding(options: options, current: current)) {
+                    ForEach(options) { mode in
+                        Text(mode.refreshLabel).tag(Optional(mode.id))
+                    }
+                }
+                .controlSize(compact ? .small : .regular)
+                .font(compact ? .caption : .body)
+            } else {
+                HStack {
+                    Text("Refresh rate")
+                    Spacer()
+                    Text(current.refreshLabel).monospacedDigit().foregroundStyle(.secondary)
+                }
+                .font(compact ? .caption : .body)
+                .foregroundStyle(compact ? .secondary : .primary)
+                .help("This display offers only one refresh rate at this resolution.")
+            }
+        }
+    }
+
+    private func binding(options: [DisplayModeOption], current: DisplayModeOption) -> Binding<Int32?> {
         Binding(
-            get: {
-                guard let current = display.currentMode else { return nil }
-                return display.refreshOptions.first { Int($0.refreshRate.rounded()) == Int(current.refreshRate.rounded()) }?.id
-            },
+            get: { options.first { Int($0.refreshRate.rounded()) == Int(current.refreshRate.rounded()) }?.id },
             set: { id in
-                guard let mode = display.refreshOptions.first(where: { $0.id == id }) else { return }
+                guard let mode = options.first(where: { $0.id == id }) else { return }
                 service.setMode(mode, for: display.id)
             }
         )

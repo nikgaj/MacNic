@@ -43,6 +43,7 @@ extension Feature {
         case .displays: DisplayManagerView()
         case .hiddenIcons: HiddenIconsView()
         case .nowPlaying: NowPlayingView()
+        case .workspaces: WorkspacesView()
         }
     }
 }
@@ -82,7 +83,10 @@ struct SidebarView: View {
         }
         .listStyle(.sidebar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            SidebarSupportLink()
+            VStack(spacing: 0) {
+                UpdateNotice()
+                SidebarSupportLink()
+            }
         }
         .navigationSplitViewColumnWidth(min: 190, ideal: 220)
     }

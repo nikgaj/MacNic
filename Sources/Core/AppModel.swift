@@ -13,6 +13,7 @@ final class AppModel: ObservableObject {
     let displays = DisplayService()
     let hiddenIcons = HiddenIconsService()
     let nowPlaying = NowPlayingService()
+    let workspaces = WorkspaceService()
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -69,6 +70,11 @@ final class AppModel: ObservableObject {
             nowPlaying.start()
         } else {
             nowPlaying.stop()
+        }
+        if enabled.contains(.workspaces) {
+            workspaces.start()
+        } else {
+            workspaces.stop()
         }
     }
 }

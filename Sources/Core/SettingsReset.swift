@@ -26,6 +26,7 @@ enum SettingsReset {
             \(list)
             • Features: turned on or off as they were by default
             • Launch at login: turned off
+            • Daily update check: turned on
 
             Your clipboard history is kept.
             """,
@@ -76,6 +77,8 @@ enum SettingsReset {
             shortcuts.resetToDefault(.toggleHiddenIcons)
         case .nowPlaying:
             AppModel.shared.nowPlaying.resetToDefaults()
+        case .workspaces:
+            AppModel.shared.workspaces.resetToDefaults()
         }
     }
 
@@ -83,6 +86,7 @@ enum SettingsReset {
         Feature.allCases.forEach(reset)
         AppModel.shared.features.resetToDefaults()
         UserDefaults.standard.removeObject(forKey: "shortcuts.hideSystemShortcutWarning")
+        UserDefaults.standard.removeObject(forKey: UpdateChecker.autoCheckKey)
         try? SMAppService.mainApp.unregister()
     }
 }
@@ -98,6 +102,7 @@ extension Feature {
         case .displays: return "each display to its default resolution, and removes software dimming"
         case .hiddenIcons: return "the shortcut, timing and divider position, and shows all icons"
         case .nowPlaying: return "which screens show the player, and the animation"
+        case .workspaces: return "the workspace shortcuts. Your workspaces are kept"
         }
     }
 }

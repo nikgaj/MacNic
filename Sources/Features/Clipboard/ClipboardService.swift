@@ -50,7 +50,7 @@ final class ClipboardService: ObservableObject {
     private var loaded = false
     private var saveWork: DispatchWorkItem?
     private lazy var panel = ClipboardPanel(service: self)
-    private let toast = CopyToast()
+    private let toast = Toast()
     /// Small previews only; full images are read from disk when pasted.
     private let thumbnailCache: NSCache<NSString, NSImage> = {
         let cache = NSCache<NSString, NSImage>()

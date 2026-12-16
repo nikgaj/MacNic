@@ -20,8 +20,13 @@ struct AppPanel: View {
             Divider()
             clipboardSection
             Divider()
+            if features.isEnabled(.workspaces) {
+                WorkspacePanelSection(close: close)
+                Divider()
+            }
             more
             Divider()
+            UpdateNotice()
             footer
         }
         .frame(width: 340)
@@ -122,7 +127,7 @@ struct AppPanel: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("More").fontWeight(.medium)
-                        Text("Screenshots, brightness, resolution")
+                        Text("Screenshots, brightness, resolution, refresh rate")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -152,6 +157,7 @@ struct AppPanel: View {
                             Text(display.name).font(.caption).foregroundStyle(.secondary)
                             BrightnessSlider(display: display, compact: true, showsName: false)
                             ResolutionSlider(display: display, compact: true)
+                            RefreshRateRow(display: display, compact: true)
                         }
                     }
                 }

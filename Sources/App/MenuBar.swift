@@ -8,6 +8,7 @@ struct MenuBarPanel: View {
     @EnvironmentObject private var clipboard: ClipboardService
     @EnvironmentObject private var displays: DisplayService
     @ObservedObject private var shortcuts = ShortcutCenter.shared
+    @ObservedObject private var workspaces = AppModel.shared.workspaces
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
@@ -48,6 +49,13 @@ struct MenuBarPanel: View {
 
             if features.isEnabled(.clipboard) {
                 MenuRow(title: "Clipboard History", shortcut: shortcuts.shortcut(for: .clipboardPanel)) { clipboard.showPanel() }
+                Divider()
+            }
+
+            if features.isEnabled(.workspaces), !workspaces.items.isEmpty {
+                ForEach(workspaces.items) { workspace in
+                    MenuRow(title: "Open \(workspace.name)", shortcut: shortcuts.shortcut(for: .workspace(workspace.id))) { workspaces.open(workspace) }
+                }
                 Divider()
             }
 

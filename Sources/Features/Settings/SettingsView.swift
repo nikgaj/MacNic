@@ -24,6 +24,8 @@ struct SettingsView: View {
                 }
             }
 
+            UpdateSection()
+
             Section("Menu bar") {
                 ColorfulModeToggle(isOn: $menuBar.config.isColorful)
             }

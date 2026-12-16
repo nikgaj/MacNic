@@ -10,6 +10,7 @@ enum Feature: String, CaseIterable, Identifiable {
     case displays
     case hiddenIcons
     case nowPlaying
+    case workspaces
 
     var id: String { rawValue }
 
@@ -22,6 +23,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .displays: return "Displays"
         case .hiddenIcons: return "Hidden Icons"
         case .nowPlaying: return "Now Playing"
+        case .workspaces: return "Workspaces"
         }
     }
 
@@ -34,6 +36,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .displays: return "display"
         case .hiddenIcons: return "eye.slash"
         case .nowPlaying: return "music.note"
+        case .workspaces: return "rectangle.3.group"
         }
     }
 
@@ -46,6 +49,7 @@ enum Feature: String, CaseIterable, Identifiable {
         case .displays: return "Resolutions, HiDPI modes and external display brightness."
         case .hiddenIcons: return "Tuck menu bar icons away behind an arrow."
         case .nowPlaying: return "A music player for Spotify and Apple Music around the notch."
+        case .workspaces: return "Open a set of apps and put their windows in place, with one click or a shortcut."
         }
     }
 
@@ -55,7 +59,7 @@ enum Feature: String, CaseIterable, Identifiable {
     }
 
     /// Optional additions, listed in their own sidebar section.
-    var isExtra: Bool { self == .hiddenIcons || self == .nowPlaying }
+    var isExtra: Bool { [.hiddenIcons, .nowPlaying, .workspaces].contains(self) }
 
     var defaultsKey: String { "feature.\(rawValue).enabled" }
 }

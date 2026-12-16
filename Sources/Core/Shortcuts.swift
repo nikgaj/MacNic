@@ -95,10 +95,25 @@ struct Shortcut: Codable, Hashable {
 
 // MARK: - Actions
 
-enum ShortcutAction: String, CaseIterable, Identifiable {
+enum ShortcutAction: Hashable, Identifiable {
     case captureArea, captureWindow, captureFullScreen, clipboardPanel, toggleHiddenIcons
+    /// Opens one of the user's workspaces.
+    case workspace(UUID)
 
-    var id: String { rawValue }
+    /// The fixed actions. Workspaces come and go, and are loaded separately.
+    static let builtIn: [ShortcutAction] = [.captureArea, .captureWindow, .captureFullScreen, .clipboardPanel, .toggleHiddenIcons]
+
+    /// Used in the saved settings, so these must not change.
+    var id: String {
+        switch self {
+        case .captureArea: return "captureArea"
+        case .captureWindow: return "captureWindow"
+        case .captureFullScreen: return "captureFullScreen"
+        case .clipboardPanel: return "clipboardPanel"
+        case .toggleHiddenIcons: return "toggleHiddenIcons"
+        case .workspace(let id): return "workspace.\(id.uuidString)"
+        }
+    }
 
     var title: String {
         switch self {
@@ -107,19 +122,20 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         case .captureFullScreen: return "Capture full screen"
         case .clipboardPanel: return "Open clipboard history"
         case .toggleHiddenIcons: return "Show or hide icons"
+        case .workspace: return "Shortcut"
         }
     }
 
     var defaultShortcut: Shortcut? {
         switch self {
         case .captureArea: return Shortcut(keyCode: kVK_ANSI_2, modifiers: cmdKey | shiftKey)
-        case .captureWindow, .toggleHiddenIcons: return nil
+        case .captureWindow, .toggleHiddenIcons, .workspace: return nil
         case .captureFullScreen: return Shortcut(keyCode: kVK_ANSI_1, modifiers: cmdKey | shiftKey)
         case .clipboardPanel: return Shortcut(keyCode: kVK_ANSI_V, modifiers: cmdKey | optionKey)
         }
     }
 
-    var defaultsKey: String { "shortcut.\(rawValue)" }
+    var defaultsKey: String { "shortcut.\(id)" }
 }
 
 // MARK: - Center
@@ -142,16 +158,27 @@ final class ShortcutCenter: ObservableObject {
     private let defaults = UserDefaults.standard
 
     private init() {
-        for action in ShortcutAction.allCases {
-            if let data = defaults.data(forKey: action.defaultsKey) {
-                // Empty data means the user cleared the shortcut.
-                if !data.isEmpty, let shortcut = try? JSONDecoder().decode(Shortcut.self, from: data) {
-                    shortcuts[action] = shortcut
-                }
-            } else if let shortcut = action.defaultShortcut {
+        ShortcutAction.builtIn.forEach(load)
+    }
+
+    /// Reads an action's saved shortcut.
+    func load(_ action: ShortcutAction) {
+        if let data = defaults.data(forKey: action.defaultsKey) {
+            // Empty data means the user cleared the shortcut.
+            if !data.isEmpty, let shortcut = try? JSONDecoder().decode(Shortcut.self, from: data) {
                 shortcuts[action] = shortcut
             }
+        } else if let shortcut = action.defaultShortcut {
+            shortcuts[action] = shortcut
         }
+    }
+
+    /// Forgets an action that no longer exists.
+    func remove(_ action: ShortcutAction) {
+        shortcuts[action] = nil
+        handlers[action] = nil
+        defaults.removeObject(forKey: action.defaultsKey)
+        reregister()
     }
 
     func shortcut(for action: ShortcutAction) -> Shortcut? {

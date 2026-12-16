@@ -1,16 +1,15 @@
 import AppKit
 
-/// A short "Text copied" message near the bottom of the screen. It never takes clicks or focus,
-/// and says only what kind of thing was copied, not its content.
-final class CopyToast {
+/// A short message near the bottom of the screen. It never takes clicks or focus.
+final class Toast {
     private var panel: NSPanel?
     private let icon = NSImageView()
     private let label = NSTextField(labelWithString: "")
     private var hideTimer: Timer?
 
     private static let height: CGFloat = 36
-    private static let visibleTime: TimeInterval = 1.2
 
+    /// Says only what kind of thing was copied, not its content.
     func show(for item: ClipItem) {
         switch item.kind {
         case .text: show("Text copied")
@@ -27,10 +26,13 @@ final class CopyToast {
         panel?.orderOut(nil)
     }
 
-    private func show(_ message: String) {
+    func show(_ message: String, symbol: String = "checkmark.circle.fill", color: NSColor = .systemGreen,
+              duration: TimeInterval = 1.2) {
         let panel = self.panel ?? makePanel()
         self.panel = panel
         label.stringValue = message
+        icon.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+        icon.contentTintColor = color
 
         let mouse = NSEvent.mouseLocation
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
@@ -43,7 +45,7 @@ final class CopyToast {
         fade(to: 1, duration: 0.12)
 
         hideTimer?.invalidate()
-        let timer = Timer(timeInterval: Self.visibleTime, repeats: false) { [weak self] _ in self?.fadeOut() }
+        let timer = Timer(timeInterval: duration, repeats: false) { [weak self] _ in self?.fadeOut() }
         RunLoop.main.add(timer, forMode: .common)
         hideTimer = timer
     }
@@ -80,8 +82,6 @@ final class CopyToast {
         background.state = .active
         background.maskImage = Self.capsuleMask
 
-        icon.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
-        icon.contentTintColor = .systemGreen
         label.font = .systemFont(ofSize: 13, weight: .medium)
 
         let stack = NSStackView(views: [icon, label])

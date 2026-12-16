@@ -91,6 +91,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusBar = StatusBarController(model: .shared)
         AppWindows.startDockPolicy()
+        UpdateChecker.shared.start()
 
         // Started at login (or with --background): go straight to the menu bar, no window.
         let event = NSAppleEventManager.shared().currentAppleEvent
