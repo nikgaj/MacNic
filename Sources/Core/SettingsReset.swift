@@ -62,7 +62,7 @@ enum SettingsReset {
                 .forEach(defaults.removeObject(forKey:))
             [ShortcutAction.captureArea, .captureWindow, .captureFullScreen].forEach(shortcuts.resetToDefault)
         case .clipboard:
-            [ClipboardPrefs.maxItems, ClipboardPrefs.autoPaste].forEach(defaults.removeObject(forKey:))
+            [ClipboardPrefs.maxItems, ClipboardPrefs.autoPaste, ClipboardPrefs.showToast].forEach(defaults.removeObject(forKey:))
             shortcuts.resetToDefault(.clipboardPanel)
         case .mouse:
             // The mouse service notices the change and restores macOS's own pointer settings.
@@ -93,7 +93,7 @@ extension Feature {
         switch self {
         case .systemMonitor: return "the menu bar layout, styles, labels and update interval"
         case .screenshots: return "shortcuts (back to ⇧⌘2 and ⇧⌘1), and the editor, save and sound options"
-        case .clipboard: return "the shortcut, history size and auto-paste. Your clipboard history is kept"
+        case .clipboard: return "the shortcut, history size, auto-paste and copy message. Your clipboard history is kept"
         case .mouse: return "scrolling and pointer settings, back to normal macOS behavior"
         case .displays: return "each display to its default resolution, and removes software dimming"
         case .hiddenIcons: return "the shortcut, timing and divider position, and shows all icons"

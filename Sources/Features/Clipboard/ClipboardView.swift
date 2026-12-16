@@ -4,6 +4,7 @@ struct ClipboardView: View {
     @EnvironmentObject private var service: ClipboardService
     @AppStorage(ClipboardPrefs.maxItems) private var maxItems = 200
     @AppStorage(ClipboardPrefs.autoPaste) private var autoPaste = true
+    @AppStorage(ClipboardPrefs.showToast) private var showToast = false
 
     @State private var query = ""
     @State private var hasAccessibility = ClipboardService.hasAccessibility
@@ -34,6 +35,7 @@ struct ClipboardView: View {
                     ForEach([50, 100, 200, 500, 1000], id: \.self) { Text("\($0) items").tag($0) }
                 }
                 Toggle("Paste into the current app when choosing an item", isOn: $autoPaste)
+                Toggle("Show a message when something is copied", isOn: $showToast)
                 if autoPaste && !hasAccessibility {
                     HStack {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
@@ -46,7 +48,7 @@ struct ClipboardView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(height: autoPaste && !hasAccessibility ? 230 : 190)
+        .frame(height: autoPaste && !hasAccessibility ? 270 : 230)
     }
 
     private var history: some View {

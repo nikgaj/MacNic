@@ -6,6 +6,8 @@ import ImageIO
 enum ClipboardPrefs {
     static let maxItems = "clipboard.maxItems"
     static let autoPaste = "clipboard.autoPaste"
+    /// Show a short message after something is copied.
+    static let showToast = "clipboard.showToast"
 }
 
 struct ClipItem: Identifiable, Codable, Equatable {
@@ -48,6 +50,7 @@ final class ClipboardService: ObservableObject {
     private var loaded = false
     private var saveWork: DispatchWorkItem?
     private lazy var panel = ClipboardPanel(service: self)
+    private let toast = CopyToast()
     /// Small previews only; full images are read from disk when pasted.
     private let thumbnailCache: NSCache<NSString, NSImage> = {
         let cache = NSCache<NSString, NSImage>()
@@ -76,6 +79,7 @@ final class ClipboardService: ObservableObject {
         UserDefaults.standard.register(defaults: [
             ClipboardPrefs.maxItems: 200,
             ClipboardPrefs.autoPaste: true,
+            ClipboardPrefs.showToast: false,
         ])
     }
 
@@ -97,6 +101,7 @@ final class ClipboardService: ObservableObject {
         timer = nil
         ShortcutCenter.shared.setHandler(.clipboardPanel, nil)
         panel.close()
+        toast.hide()
     }
 
     func showPanel() {
@@ -116,6 +121,7 @@ final class ClipboardService: ObservableObject {
                 guard let self else { return }
                 if self.timer != nil {
                     self.insert(item)
+                    self.confirmCopy(of: item)
                 } else if let file = item.imageFile {
                     // Turned off in the meantime.
                     self.removeImageFile(file)
@@ -198,8 +204,17 @@ final class ClipboardService: ObservableObject {
 
     // MARK: Actions
 
+    private func confirmCopy(of item: ClipItem) {
+        if UserDefaults.standard.bool(forKey: ClipboardPrefs.showToast) { toast.show(for: item) }
+    }
+
     /// Puts the item back on the pasteboard.
     func copy(_ item: ClipItem) {
+        write(item)
+        confirmCopy(of: item)
+    }
+
+    private func write(_ item: ClipItem) {
         pasteboard.clearContents()
         switch item.kind {
         case .text:
@@ -219,8 +234,12 @@ final class ClipboardService: ObservableObject {
 
     /// Copies the item and, if allowed, sends ⌘V to the frontmost app.
     func paste(_ item: ClipItem) {
-        copy(item)
-        guard UserDefaults.standard.bool(forKey: ClipboardPrefs.autoPaste), Self.hasAccessibility else { return }
+        write(item)
+        guard UserDefaults.standard.bool(forKey: ClipboardPrefs.autoPaste), Self.hasAccessibility else {
+            // Only copied, so say so.
+            confirmCopy(of: item)
+            return
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
             Self.sendPasteKeystroke()
         }
